@@ -254,7 +254,8 @@ footer p + p { margin-top: var(--s1); }
 
     <div class="step" data-mode="sp" data-view="state"><div class="card">
       <h2>Two kinds of deer, two maps</h2>
-      <p>Crews record whether each deer is a mule deer or a white-tailed deer. About 1 in 4 are mule deer, but <b>the two are hit in different places</b>: their worst stretches overlap on only <b><span data-num="sp_shared">1</span> mile out of about 160</b>.</p>
+      <p>Crews note whether each deer is a mule deer or a whitetail. About 1 in 4 are mule deer.</p>
+      <p><b>The two are hit in different places.</b> The worst <span data-num="sp_mule">82</span> miles for mule deer and the worst <span data-num="sp_white">78</span> miles for whitetails share just <b><span data-num="sp_shared">1</span> mile</b>.</p>
       <p>Mule deer spike harder in November. Whitetails stay high into winter.</p>
       <figure class="chart" id="chart-species" aria-describedby="chart-species-cap"></figure>
       <p class="note" id="chart-species-cap">Each species' risk per mile driven by month, compared with its own yearly average.</p>
@@ -408,7 +409,7 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
   const fill = { deer_per_day: Math.round(n.deer_per_day), deer_k: (Math.round(n.deer / 1000) * 1000).toLocaleString(),
     top1_pct: `1 in ${Math.floor(1 / n.top1_share)}`  /* 17.8% -> "nearly 1 in 5" */, pattern_total: Math.round((pm["Winter-heavy"] + pm["November spike"] + pm["Statewide shape"]) / 10) * 10,
     pm_winter: pm["Winter-heavy"], pm_nov: pm["November spike"], pm_state: pm["Statewide shape"],
-    sp_shared: Math.round(n.species_top1_miles.shared), stops_top1: n.stops_per_mvmt.top1, stops_all: n.stops_per_mvmt.all };
+    sp_shared: Math.round(n.species_top1_miles.shared), sp_mule: n.species_top1_miles.mule, sp_white: n.species_top1_miles.whitetail, stops_top1: n.stops_per_mvmt.top1, stops_all: n.stops_per_mvmt.all };
   document.querySelectorAll("[data-num]").forEach(e => e.textContent = fill[e.dataset.num]);
   monthChart(n.state_month); speciesChart(n.species_month); speedChart(n.speed_ratio);
   worstList(); 

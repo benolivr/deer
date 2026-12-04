@@ -180,8 +180,10 @@ button, input { font: inherit; color: inherit; }
 .morekey .key { margin-top: 4px; }
 .dots { left: var(--s1); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
 .dots button { width: 24px; height: 24px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.dots i { width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: var(--panel); }
-.dots button[aria-current] i { background: var(--ink); }
+.dots i { width: 10px; height: 14px; border-radius: 2px; background: var(--lubrecht); border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); transition: height .2s, background-color .2s; }
+.dots button:hover i { background: #2f5d50; }
+.dots button[aria-current] i { height: 22px; background: var(--copper); }
 .panel { right: var(--s1); bottom: var(--s4); width: min(20rem, calc(100% - 16px)); background: var(--panel); border-radius: 12px;
   padding: var(--s2); box-shadow: 0 2px 8px var(--shadow); max-height: calc(100% - 140px); overflow-y: auto; }
 .panel h3 { font-size: var(--t-md); margin: 0 0 var(--s1); }
@@ -235,7 +237,8 @@ button, input { font: inherit; color: inherit; }
   text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
 /* safety tips: exit signs on the shoulder */
-.tips { background: var(--shoulder); color: var(--onshoulder); padding: var(--s6) 0 var(--s8); }
+.tips { background: var(--shoulder); color: var(--onshoulder); padding: var(--s6) 0 var(--s8);
+  box-shadow: inset 0 -6px var(--shoulder), inset 0 -9px #f3f0e6; }
 .tips .wrap { width: min(72rem, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: 17rem 1fr; gap: var(--s6); }
 .tips h2 { font-size: 2.2rem; line-height: 1; }
 .tips p { color: var(--shoulder-muted); }
@@ -304,6 +307,20 @@ footer p + p { margin-top: var(--s1); }
   <p class="alert" id="data-error" hidden role="alert">Some of this page's data didn't load, so tapping roads won't show details. Please try refreshing the page.</p>
   </div>
 </section>
+
+<div class="shoulder" id="shoulder" aria-hidden="true"></div>
+<section id="tips" class="tips"><div class="wrap">
+  <div><h2>What you can do</h2>
+    <p>Advice from the Montana Department of Transportation for driving where deer cross.</p></div>
+  <ol class="exits">
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 1</span><b>Watch hardest at dawn and dusk, and in fall and spring</b><p>That's when deer are breeding, migrating and grazing.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 2</span><b>Scan the road edges and ditches</b><p>Not just the lane ahead. If you see one deer, expect more.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 3</span><b>Use your high beams</b><p>When there's no oncoming traffic. Obey the speed limit and animal warning signs.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 4</span><b>If a crash can't be avoided, don't swerve</b><p>Brake firmly, stay in your lane, and ease off the brake just before impact.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 5</span><b>Afterward, pull off and turn on your flashers</b><p>Don't approach a hurt animal. Call the Highway Patrol at <a href="tel:+18556473777">855-647-3777</a>.</p></li>
+  </ol>
+  <p class="after-exits">Read MDT's full advice: <a href="https://www.mdt.mt.gov/visionzero/people/watchforwildlife.aspx">Watch for Wildlife</a>. If you want to keep the meat from a road-killed deer, Montana Fish, Wildlife &amp; Parks requires a free <a href="https://fwp.mt.gov/buyandapply/vehiclekilledsalvagepermit">salvage permit</a> within 24 hours.</p>
+</div></section>
 
 <div class="story">
   <div class="steps">
@@ -421,23 +438,6 @@ footer p + p { margin-top: var(--s1); }
       <tbody id="worst-rows"></tbody>
     </table>
   </section>
-</div>
-
-<div class="shoulder" id="shoulder" aria-hidden="true"></div>
-<section id="tips" class="tips"><div class="wrap">
-  <div><h2>What you can do</h2>
-    <p>Our records don't say what time of day deer are hit. The Montana Department of Transportation's advice covers that and more.</p></div>
-  <ol class="exits">
-    <li class="exit"><span class="tab" aria-hidden="true">EXIT 1</span><b>Watch hardest at dawn and dusk, and in fall and spring</b><p>That's when deer are breeding, migrating and grazing.</p></li>
-    <li class="exit"><span class="tab" aria-hidden="true">EXIT 2</span><b>Scan the road edges and ditches</b><p>Not just the lane ahead. If you see one deer, expect more.</p></li>
-    <li class="exit"><span class="tab" aria-hidden="true">EXIT 3</span><b>Use your high beams</b><p>When there's no oncoming traffic. Obey the speed limit and animal warning signs.</p></li>
-    <li class="exit"><span class="tab" aria-hidden="true">EXIT 4</span><b>If a crash can't be avoided, don't swerve</b><p>Brake firmly, stay in your lane, and ease off the brake just before impact.</p></li>
-    <li class="exit"><span class="tab" aria-hidden="true">EXIT 5</span><b>Afterward, pull off and turn on your flashers</b><p>Don't approach a hurt animal. Call the Highway Patrol at <a href="tel:+18556473777">855-647-3777</a>.</p></li>
-  </ol>
-  <p class="after-exits">Read MDT's full advice: <a href="https://www.mdt.mt.gov/visionzero/people/watchforwildlife.aspx">Watch for Wildlife</a>. If you want to keep the meat from a road-killed deer, Montana Fish, Wildlife &amp; Parks requires a free <a href="https://fwp.mt.gov/buyandapply/vehiclekilledsalvagepermit">salvage permit</a> within 24 hours.</p>
-</div></section>
-
-<div class="after">
   <section id="how">
     <h2>How we know this</h2>
     <h3>Where the numbers come from</h3>
@@ -447,6 +447,7 @@ footer p + p { margin-top: var(--s1); }
     <p>Each stretch's number also counts deer found nearby, fading out over a couple of miles. That way one unlucky deer doesn't turn a quiet road red.</p>
     <h3>What this map can't tell you</h3>
     <ul>
+      <li><b>Time of day isn't recorded.</b> The records give the date a deer was picked up, not when it was hit, so this map can't show the dawn and dusk risk that MDT warns about.</li>
       <li><b>These are deer picked up, not crashes.</b> Some deer are hit and never found. Some carcasses aren't from crashes.</li>
       <li><b>Only state highways are covered.</b> City streets and county roads aren't in the records, so a road with no color isn't necessarily safe.</li>
       <li><b>Some areas record more carefully than others.</b> In some maintenance areas crews pick up 6 deer for every crash report; in others, fewer than 1 for every 10.</li>

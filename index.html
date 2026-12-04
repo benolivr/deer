@@ -47,15 +47,19 @@ button, input { font: inherit; }
 .site div { width: min(64rem, 100% - 32px); margin: 0 auto; padding: var(--s1) 0; }
 .site a { color: #fff; text-decoration: none; font-weight: 700; }
 
-.hero { width: min(72rem, 100% - 32px); margin: 0 auto; padding: var(--s8) 0 var(--s6);
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s6); align-items: center;
-  overflow-x: clip; }  /* the drifting map grows a little; don't let it widen the page */
-.hero-map { width: 100%; height: auto; }
+/* header: the statewide map fills the background; the text sits on a fade to paper on the left */
+.hero { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: center;
+  min-height: min(80svh, 46rem); border-bottom: 1px solid var(--rule); }
+.hero-map { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, var(--paper) 0 28%, rgb(255 249 236 / .85) 36%, rgb(255 249 236 / 0) 46%); }
+.hero-text { width: min(72rem, 100% - 32px); margin: 0 auto; padding: var(--s8) 0; }
+.hero-text > * { max-width: 30rem; }
 /* the picture drifts down, grows and fades as it scrolls away, handing over to the live map below */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .hero-map { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-    @keyframes drift { to { transform: translateY(45%) scale(1.15); opacity: 0; } }
+    @keyframes drift { to { transform: translateY(30%) scale(1.08); opacity: 0.2; } }
   }
 }
 .hero p { font-size: var(--t-lg); margin: var(--s3) 0 var(--s4); color: var(--muted); }
@@ -159,8 +163,11 @@ footer p + p { margin-top: var(--s1); }
   .mapwrap { order: -1; height: 66svh; z-index: 2; border-bottom: 1px solid var(--rule); }
   .steps { padding: 0 var(--s2) 20vh; }
   .step, .step:first-child { min-height: 70svh; }
-  .hero { grid-template-columns: 1fr; padding-top: var(--s6); }
-  .hero-map { max-width: 28rem; }
+  /* phones: the map shows across the top, the text sits below on the fade */
+  .hero { min-height: 0; align-items: end; padding-top: 46svh; }
+  .hero-map { height: 52%; object-position: 72% 50%; }
+  .hero::before { background: linear-gradient(180deg, rgb(255 249 236 / 0) 0 30%, var(--paper) 48%); }
+  .hero-text { padding: 0 0 var(--s6); }
   .panel { left: var(--s1); right: var(--s1); bottom: var(--s1); width: auto; padding: var(--s1) var(--s2); }
   .panel h3 { font-size: var(--t-sm); margin-bottom: 4px; }
   .month input { height: 40px; }
@@ -184,6 +191,9 @@ footer p + p { margin-top: var(--s1); }
 .alert { margin: var(--s2) auto 0; width: min(40rem, 100% - 32px); padding: var(--s2); border-radius: 16px;
   background: #fff; border: 2px solid var(--ink); font-family: var(--sans); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* #capture: only the map, full screen, for the build to screenshot as the header picture (hero.webp) */
+.capture .mapwrap { position: fixed; inset: 0; z-index: 99; height: 100vh; }
+.capture .ui, .capture .maplibregl-control-container { display: none; }
 </style>
 </head>
 <body>
@@ -191,6 +201,7 @@ footer p + p { margin-top: var(--s1); }
 
 <main>
 <section class="hero">
+  <img class="hero-map" src="hero.webp" alt="" width="2400" height="1140" fetchpriority="high">
   <div class="hero-text">
   <h1>Where and when Montana drivers hit deer</h1>
   <p>Road crews pick up about <strong><span data-num="deer_per_day">16</span> dead deer a day</strong> along Montana's state highways. This map shows where they're found, which months are worst, and which roads are riskiest for each trip you take.</p>
@@ -198,7 +209,6 @@ footer p + p { margin-top: var(--s1); }
   <noscript><p class="alert">This map needs JavaScript, which is turned off in your browser. Here is the statewide map of deer picked up per mile of road:<img src="fallback.png" alt="Montana state highways colored by deer picked up per mile of road. The worst stretches, in red, are in the western valleys: around Flathead Lake, the Bitterroot, the Missoula area and southwest Montana."></p></noscript>
   <p class="alert" id="data-error" hidden role="alert">Some of this page's data didn't load, so tapping roads won't show details. Please try refreshing the page.</p>
   </div>
-  <img class="hero-map" src="hero.png" alt="" width="1095" height="636">
 </section>
 
 <div class="story">
@@ -465,12 +475,14 @@ function worstList() {
 let map, ready = false;
 const showFallback = () => { if (!ready) $("#fallback").hidden = false; };
 setTimeout(showFallback, 20000);
+const CAPTURE = location.hash === "#capture";
+document.documentElement.classList.toggle("capture", CAPTURE);
 try {
 const protocol = new pmtiles.Protocol();
 maplibregl.addProtocol("pmtiles", protocol.tile);
 map = new maplibregl.Map({
   container: "map", style: "https://tiles.openfreemap.org/styles/liberty",
-  bounds: VIEWS.state.bounds, fitBoundsOptions: { padding: PAD() }, maxZoom: 15, minZoom: 4,
+  bounds: VIEWS.state.bounds, fitBoundsOptions: { padding: CAPTURE ? { top: 24, bottom: 24, right: 24, left: innerWidth * 0.44 } : PAD() }, maxZoom: 15, minZoom: 4,
   cooperativeGestures: matchMedia("(pointer: coarse)").matches,  // one finger scrolls the page, two move the map
   attributionControl: { compact: true },
 });

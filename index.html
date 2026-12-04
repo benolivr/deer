@@ -16,45 +16,99 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://benoliver.dev/deer/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2370002e'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23fff' text-anchor='middle'%3EBO%3C/text%3E%3C/svg%3E">
+<meta name="color-scheme" content="light dark">
+<script>
+// Light (Daylight) unless the reader's device asks for dark, or they picked a theme here before.
+(() => { let t = null; try { t = localStorage.getItem("theme"); } catch {}
+  document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); })();
+</script>
+<link rel="preload" href="fonts/Overpass-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <script src="vendor/maplibre-gl.js"></script>  <!-- 5.24.1, bundled so a library update can't break the page -->
 <script src="vendor/pmtiles.js"></script>  <!-- 4.5.0 -->
 <style>
-/* 8px grid; 1.25 type scale on an 18px base: 14.4, 18, 22.5, 28.1, 35.2 */
+/* Road-sign look, from the University of Montana palette. Two themes: Daylight (light) and Night drive (dark).
+   Sunset Red has one job: it marks the single worst thing in view (the worst month, a stretch's peak month). */
 :root {
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px;
   --t-sm: .8rem; --t-md: 1rem; --t-lg: 1.25rem; --t-xl: 1.563rem; --t-xxl: 1.953rem;
-  --paper: #fff9ec; --cream: #efe8d4; --ink: #1f1a17; --muted: #5e5650; --rule: #d8c9a4; --brand: #70002e;
-  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --maroon: #70002e; --sunset: #f9423a; --copper: #ed8b00; --lubrecht: #1d3c34;
+  --sign: "Overpass", system-ui, sans-serif; --mono: "Overpass Mono", ui-monospace, monospace;
+  --serif: "Source Serif 4", Charter, Georgia, serif; --sans: var(--sign);
   --ease: 150ms ease-out;
 }
+:root, [data-theme="light"] { color-scheme: light;
+  --page: #f6f1e4; --card: #fffdf7; --panel: #ffffff; --ink: #17231f; --muted: #4c5551; --rule: #ddd3b8; --hover: #efe8d4;
+  --line: #8a8f86; --link: var(--maroon); --bar: #a9bab2; --bar-strong: #4c5f58; --worst: var(--sunset);
+  --whitetail: #1b7837; --mule: #762a83; --focus: #1a5fb4; --shadow: rgba(23, 35, 31, .2);
+  --shoulder: #2b302e; --onshoulder: #f6f1e4; --shoulder-muted: #c9cdc6; --shoulder-link: #ffc271; }
+[data-theme="dark"] { color-scheme: dark;
+  --page: #0f1312; --card: #161c1a; --panel: #161c1a; --ink: #efe8d4; --muted: #b3ae9e; --rule: #2a3430; --hover: #1f2825;
+  --line: #5d6661; --link: #f3b1c4; --bar: #3d5a51; --bar-strong: #8fa79f; --worst: var(--sunset);
+  --whitetail: #6cc07a; --mule: #c592d4; --focus: #8ab4f8; --shadow: rgba(0, 0, 0, .55);
+  --shoulder: #070908; --onshoulder: #efe8d4; --shoulder-muted: #b3ae9e; --shoulder-link: #ffc271; }
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { font-size: 18px; }
-body { font: 1rem/1.6 var(--serif); color: var(--ink); background: var(--cream); }
-a { color: var(--brand); text-underline-offset: 3px; }
-h1, h2, h3 { font-family: var(--sans); line-height: 1.2; }
-h1 { font-size: var(--t-xxl); }
-h2 { font-size: var(--t-xl); margin-bottom: var(--s2); }
-h3 { font-size: var(--t-lg); margin: var(--s3) 0 var(--s1); }
+body { font: 1rem/1.6 var(--serif); color: var(--ink); background: var(--page); }
+a { color: var(--link); text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--sign); line-height: 1.1; letter-spacing: -.01em; }
+h1 { font-size: var(--t-xxl); font-weight: 900; }
+h2 { font-size: var(--t-xl); font-weight: 900; margin-bottom: var(--s2); }
+h3 { font-size: var(--t-lg); font-weight: 800; margin: var(--s3) 0 var(--s1); }
 p + p { margin-top: var(--s2); }
-button, input { font: inherit; }
-:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kicker { font: 700 var(--t-sm)/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
 
-/* header: the portfolio's bar, kept slim */
-.site { background: var(--brand); color: #fff; font-family: var(--sans); font-size: var(--t-sm); }
-.site div { width: min(64rem, 100% - 32px); margin: 0 auto; padding: var(--s1) 0; }
-.site a { color: #fff; text-decoration: none; font-weight: 700; }
+/* ---------- sign parts ---------- */
+/* green guide sign: white border inset from the edge, rounded corners */
+.guide { background: var(--lubrecht); color: #fff; border-radius: 12px; padding: 14px 22px 10px; text-align: center;
+  box-shadow: inset 0 0 0 4px var(--lubrecht), inset 0 0 0 6px #fff; display: inline-grid; justify-items: center; flex: none; }
+.guide small { font: 800 13px/1.15 var(--sign); letter-spacing: .08em; text-transform: uppercase; }
+.guide strong { font: 900 88px/0.95 var(--sign); letter-spacing: -.02em; }
+.diamond { width: 15px; height: 15px; background: var(--copper); border: 2px solid #17231f; border-radius: 2px; transform: rotate(45deg); flex: none; }
+/* the road edge between sections: white edge line, copper center line that draws itself in */
+.shoulder { height: 34px; background: var(--shoulder); position: relative; }
+.shoulder::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 3px; background: #f3f0e6; }
+.shoulder::after { content: ""; position: absolute; left: 0; top: 19px; height: 4px; width: 100%; transform-origin: left;
+  background: repeating-linear-gradient(90deg, var(--copper) 0 36px, transparent 36px 64px); }
 
-/* header: the statewide map fills the background; the text sits on a fade to paper on the left */
-.hero { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: center;
-  min-height: min(80svh, 46rem); border-bottom: 1px solid var(--rule); }
-.hero-map { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, var(--paper) 0 28%, rgb(255 249 236 / .85) 36%, rgb(255 249 236 / 0) 46%); }
-.hero-text { width: min(72rem, 100% - 32px); margin: 0 auto; padding: var(--s8) 0; }
-.hero-text > * { max-width: 30rem; }
+/* ---------- top bar: back to the portfolio, and the theme switch ---------- */
+.site { background: var(--lubrecht); color: #fff; font: 700 var(--t-sm) var(--sign); }
+.site div { width: min(72rem, 100% - 32px); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.site a { color: #fff; text-decoration: none; }
+.themebtn { border: 2px solid #fff; background: none; color: #fff; border-radius: 6px; min-height: 32px; padding: 3px 12px 0;
+  font: 800 var(--t-sm) var(--sign); cursor: pointer; transition: background var(--ease); }
+.themebtn:hover { background: #ffffff22; }
+
+/* ---------- header: the statewide map fills the background; the text sits on a fade to the page color ---------- */
+.hero { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: center; min-height: min(86svh, 48rem); }
+.hero-map { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+[data-theme="light"] .hero-map.dark, [data-theme="dark"] .hero-map.light { display: none; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2;
+  --edge: max(16px, 50% - 36rem);  /* where the text column starts */
+  background: linear-gradient(180deg, transparent 70%, var(--page)),
+    linear-gradient(90deg, var(--page) 0 calc(var(--edge) + 28rem), color-mix(in srgb, var(--page) 85%, transparent) calc(var(--edge) + 32rem),
+                    transparent calc(var(--edge) + 37rem)); }
+.beam { display: none; }
+[data-theme="dark"] .beam { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 40% 60% at 18% 55%, #fff6d626, transparent 70%); }
+.hero-text { width: min(72rem, 100% - 32px); margin: 0 auto; padding: var(--s8) 0; display: grid; gap: var(--s3); justify-items: start; }
+.hero-text > * { max-width: 31rem; }
+.hero .kicker { color: var(--ink); }
+.hero h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: .98; text-wrap: balance; }
+.signrow { display: flex; gap: var(--s3); align-items: center; }
+.lede { font-size: var(--t-lg); line-height: 1.5; color: var(--muted); }
+.actions { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
+.actions .link { font: 700 var(--t-md) var(--sign); }
+.btn { display: inline-flex; align-items: center; gap: var(--s1); min-height: 48px; padding: 4px var(--s3) 0;
+  border: 0; border-radius: 6px; background: var(--maroon); color: #fff; font: 800 var(--t-md) var(--sign);
+  cursor: pointer; text-decoration: none; transition: transform var(--ease), background var(--ease); }
+.btn:hover { background: #8a0a3c; }
+.btn:active { transform: scale(.96); }
 /* the picture drifts down, grows and fades as it scrolls away, handing over to the live map below */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -62,66 +116,72 @@ button, input { font: inherit; }
     @keyframes drift { to { transform: translateY(30%) scale(1.08); opacity: 0.2; } }
   }
 }
-.hero p { font-size: var(--t-lg); margin: var(--s3) 0 var(--s4); color: var(--muted); }
-.hero p strong { color: var(--ink); }
-.btn { display: inline-flex; align-items: center; gap: var(--s1); min-height: 48px; padding: 0 var(--s3);
-  border: 0; border-radius: 24px; background: var(--ink); color: #fff; font-family: var(--sans); font-weight: 600;
-  cursor: pointer; text-decoration: none; transition: transform var(--ease), background var(--ease); }
-.btn:hover { background: #3a332e; }
-.btn:active { transform: scale(.96); }
+/* one entrance when the page opens: the header rises in, the center line draws; at night a headlight sweeps in
+   and the sign lights up when it reaches it, like a reflective road sign */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 100ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  .shoulder.drawn::after { animation: draw 1.6s cubic-bezier(.4, 0, .2, 1) both; }
+  @keyframes draw { from { transform: scaleX(0); } }
+  [data-theme="dark"] .beam { animation: sweep 1.8s .2s cubic-bezier(.3, .6, .2, 1) both; }
+  @keyframes sweep { from { opacity: 0; transform: translateX(-30%); } 40% { opacity: 1; } }
+  [data-theme="dark"] .hero .guide { animation: lit .5s 1.1s both; }
+  @keyframes lit { from { filter: brightness(.45); } to { filter: brightness(1) drop-shadow(0 0 18px #ffffff2e); } }
+}
 
-/* story: steps on the left, map stays put on the right; on phones the map sits on top */
+/* ---------- story: steps on the left, map stays put on the right; on phones the map sits on top ---------- */
 .story { display: grid; grid-template-columns: minmax(320px, 30rem) 1fr; }
 .steps { padding: 0 var(--s4) 40vh; }
 .step { min-height: 65vh; display: flex; align-items: center; }
 .step:first-child { min-height: 60vh; }
-.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; padding: var(--s3); }
-.card h2 { font-size: var(--t-lg); margin-bottom: var(--s1); }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: var(--s3); }
+.card h2 { font-size: var(--t-xl); margin-bottom: var(--s1); }
+.next { display: block; margin: var(--s2) 0 0 auto; min-height: 40px; padding: 3px var(--s2) 0; border: 1px solid var(--rule);
+  border-radius: 6px; background: var(--panel); color: var(--ink); font: 800 var(--t-sm) var(--sign); cursor: pointer; transition: background var(--ease); }
+.next:hover { background: var(--hover); }
 .mapwrap { position: sticky; top: 0; height: 100vh; height: 100svh; }
-#map { position: absolute; inset: 0; }
+#map { position: absolute; inset: 0; background: var(--page); }
 
-
-/* map chrome: neutral, so the only strong colors on screen are data */
-.ui { position: absolute; z-index: 3; font-family: var(--sans); font-size: var(--t-sm); }
+/* ---------- map chrome: neutral, so the only strong colors on the map are data ---------- */
+.ui { position: absolute; z-index: 3; font-family: var(--sign); font-size: var(--t-sm); }
 .top { top: var(--s1); left: var(--s1); right: var(--s1); display: grid; gap: var(--s1); pointer-events: none; }
 .top > * { pointer-events: auto; }
 .search { position: relative; max-width: 26rem; }
-.search input { width: 100%; height: 48px; padding: 0 var(--s2); border: 1px solid #8a8580; border-radius: 24px;
-  background: #fff; font-size: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-.results { list-style: none; margin-top: 4px; background: #fff; border-radius: 16px; overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.search input { width: 100%; height: 48px; padding: 3px var(--s2) 0; border: 1px solid var(--line); border-radius: 24px;
+  background: var(--panel); font-size: 16px; box-shadow: 0 1px 4px var(--shadow); }
+.results { list-style: none; margin-top: 4px; background: var(--panel); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px var(--shadow); }
 .results:empty { display: none; }
-.results button, .results p { width: 100%; min-height: 48px; padding: 0 var(--s2); border: 0; background: none;
+.results button, .results p { width: 100%; min-height: 48px; padding: 3px var(--s2) 0; border: 0; background: none;
   text-align: left; cursor: pointer; display: flex; align-items: center; gap: var(--s1); }
 .results p { color: var(--muted); cursor: default; }
-.results button:hover, .results button:focus-visible { background: #eef3fb; }
+.results button:hover, .results button:focus-visible { background: var(--hover); }
 .results small { color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.chip { flex: none; min-height: 40px; padding: 0 var(--s2); border-radius: 20px; border: 1px solid #8a8580;
-  background: #fff; color: var(--ink); cursor: pointer; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+.chip { flex: none; min-height: 40px; padding: 3px var(--s2) 0; border-radius: 20px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); cursor: pointer; font-weight: 800; box-shadow: 0 1px 3px var(--shadow);
   transition: transform var(--ease), background var(--ease); }
 .chip:active { transform: scale(.96); }
-.chip[aria-pressed="true"], .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip[aria-pressed="true"], .chip.on { background: var(--ink); border-color: var(--ink); color: var(--page); }
 .more { position: relative; }
 .more summary { list-style: none; display: flex; align-items: center; }
 .more summary::-webkit-details-marker { display: none; }
 .more summary::after { content: "▾"; margin-left: 6px; }
 .menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; display: grid; gap: 4px; padding: var(--s1);
-  background: #fff; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.25); min-width: 13rem; }
+  background: var(--panel); border-radius: 16px; box-shadow: 0 2px 8px var(--shadow); min-width: 13rem; }
 .menu .chip { box-shadow: none; text-align: left; }
 .ramp { display: flex; gap: 2px; }
 .seg { flex: 1 1 0; min-width: 0; }  /* equal widths, whatever the label */
 .seg i { display: block; height: 10px; border-radius: 2px; }
 .seg span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.2; color: var(--muted); }
-.morekey summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--brand);
+.morekey summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--link);
   text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
 .morekey .key { margin-top: 4px; }
 .dots { left: var(--s1); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
 .dots button { width: 24px; height: 24px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.dots i { width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: #fff; }
+.dots i { width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: var(--panel); }
 .dots button[aria-current] i { background: var(--ink); }
-.panel { right: var(--s1); bottom: var(--s4); width: min(20rem, calc(100% - 16px)); background: #fff; border-radius: 16px;
-  padding: var(--s2); box-shadow: 0 2px 8px rgba(0,0,0,.25); max-height: calc(100% - 140px); overflow-y: auto; }
+.panel { right: var(--s1); bottom: var(--s4); width: min(20rem, calc(100% - 16px)); background: var(--panel); border-radius: 12px;
+  padding: var(--s2); box-shadow: 0 2px 8px var(--shadow); max-height: calc(100% - 140px); overflow-y: auto; }
 .panel h3 { font-size: var(--t-md); margin: 0 0 var(--s1); }
 .key { list-style: none; display: grid; gap: 4px; }
 .key li { display: flex; align-items: center; gap: var(--s1); }
@@ -132,64 +192,90 @@ button, input { font: inherit; }
 .month input { width: 100%; height: 48px; accent-color: var(--ink); }
 .close { float: right; width: 48px; height: 48px; margin: -12px -12px 0 0; border: 0; background: none;
   font-size: var(--t-xl); cursor: pointer; border-radius: 24px; }
-.close:hover { background: #eee; }
-.big { font-size: var(--t-lg); font-weight: 700; line-height: 1.3; margin: 4px 0 var(--s1); }
+.close:hover { background: var(--hover); }
+.big { font-size: var(--t-lg); font-weight: 800; line-height: 1.3; margin: 4px 0 var(--s1); }
 .rank { display: flex; gap: var(--s1); align-items: baseline; margin-top: 4px; }
 .rank .sw { height: 12px; width: 12px; border-radius: 6px; transform: translateY(1px); }
 .facts { margin-top: var(--s1); color: var(--muted); }
 .spark { display: block; width: 100%; height: 72px; margin-top: var(--s1); }
+.maplibregl-ctrl-attrib { font-family: var(--sign); }
+[data-theme="dark"] .maplibregl-ctrl-group { background: var(--panel); }
+[data-theme="dark"] .maplibregl-ctrl-group button + button { border-top-color: var(--rule); }
+[data-theme="dark"] .maplibregl-ctrl-icon { filter: invert(1); }
+[data-theme="dark"] .maplibregl-ctrl-attrib, [data-theme="dark"] .maplibregl-ctrl-attrib-button { background-color: #161c1acc; color: var(--muted); }
+[data-theme="dark"] .maplibregl-ctrl-attrib a { color: var(--ink); }
+[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
-/* charts in the story cards */
-.chart { margin-top: var(--s2); font-family: var(--sans); font-size: var(--t-sm); }
+/* ---------- charts in the story cards ---------- */
+.chart { margin-top: var(--s2); font-family: var(--sign); font-size: var(--t-sm); }
 .chart svg { display: block; width: 100%; height: auto; }
 .bars { display: grid; gap: var(--s1); }
 .bar { display: grid; grid-template-columns: 6.5rem 1fr 3rem; align-items: center; gap: var(--s1); }
-.bar i { display: block; height: 16px; background: #6c6c6c; border-radius: 2px; }
-.bar.base i { background: #b0aaa4; }
-.note { color: var(--muted); font-size: var(--t-sm); font-family: var(--sans); margin-top: var(--s1); }
+.bar i { display: block; height: 16px; background: var(--bar-strong); border-radius: 2px; }
+.bar.base i { background: var(--bar); }
+.note { color: var(--muted); font-size: var(--t-sm); font-family: var(--sign); margin-top: var(--s1); }
 
-/* after the story */
+/* ---------- after the story ---------- */
 .after { width: min(40rem, 100% - 32px); margin: 0 auto; padding: var(--s12) 0 var(--s8); }
 .after section + section { margin-top: var(--s12); }
 .after ul { padding-left: var(--s3); }
 .after li + li { margin-top: var(--s1); }
-footer { border-top: 1px solid var(--rule); padding: var(--s4) 0 var(--s6); font-family: var(--sans);
+.worst { width: 100%; border-collapse: collapse; margin-top: var(--s3); font-family: var(--sign); font-size: var(--t-sm); }
+.worst th { text-align: left; border-bottom: 2px solid var(--ink); padding: var(--s1); vertical-align: bottom; }
+.worst td { border-bottom: 1px solid var(--rule); padding: var(--s1); vertical-align: middle; }
+.worst td:nth-child(2) { font-weight: 800; font-size: var(--t-md); }
+.worst tbody tr { cursor: pointer; transition: background var(--ease); }
+.worst tbody tr:hover { background: var(--hover); }
+/* road names as small green signs */
+.route { display: inline-block; background: var(--lubrecht); color: #fff; font-weight: 800; padding: 3px 8px 0; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--lubrecht), inset 0 0 0 2px #fff; margin-bottom: 2px; }
+.linkbtn { min-height: 44px; border: 0; background: none; color: var(--link); font-weight: 800; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
+/* safety tips: exit signs on the shoulder */
+.tips { background: var(--shoulder); color: var(--onshoulder); padding: var(--s6) 0 var(--s8); }
+.tips .wrap { width: min(72rem, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: 17rem 1fr; gap: var(--s6); }
+.tips h2 { font-size: 2.2rem; line-height: 1; }
+.tips p { color: var(--shoulder-muted); }
+.tips a { color: var(--shoulder-link); }
+.exits { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--s4) var(--s3); padding-top: var(--s2); }
+.exit { position: relative; background: var(--lubrecht); color: #fff; border-radius: 10px; padding: 26px 18px 16px;
+  box-shadow: inset 0 0 0 3px var(--lubrecht), inset 0 0 0 5px #fff; }
+.exit .tab { position: absolute; top: -14px; right: 14px; background: var(--lubrecht); border-radius: 6px 6px 0 0; padding: 4px 10px 1px;
+  font: 800 12px var(--sign); letter-spacing: .08em; box-shadow: inset 0 0 0 2px #fff; }
+.exit b { display: block; font: 800 1.05rem/1.2 var(--sign); margin-bottom: 4px; }
+.exit p { font-size: .9rem; line-height: 1.45; color: #e4ede9; }
+.exit a { color: #ffd08a; }
+.tips .after-exits { grid-column: 2; }
+footer { border-top: 1px solid var(--rule); padding: var(--s4) 0 var(--s6); font-family: var(--sign);
   font-size: var(--t-sm); color: var(--muted); }
 footer div { width: min(40rem, 100% - 32px); margin: 0 auto; }
 footer p + p { margin-top: var(--s1); }
-.maplibregl-ctrl-attrib { font-family: var(--sans); }
+.chip.resume { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.fallback { position: absolute; inset: 0; z-index: 4; background: var(--card); padding: var(--s2); overflow: auto; font-family: var(--sign); }
+.fallback img, .alert img { display: block; width: 100%; height: auto; margin-top: var(--s2); }
+.alert { margin: var(--s2) 0 0; width: min(40rem, 100%); padding: var(--s2); border-radius: 10px;
+  background: var(--card); border: 2px solid var(--ink); font-family: var(--sign); }
+
 @media (max-width: 899px) {
   .story { display: flex; flex-direction: column; }
   .mapwrap { order: -1; height: 66svh; z-index: 2; border-bottom: 1px solid var(--rule); }
   .steps { padding: 0 var(--s2) 20vh; }
   .step, .step:first-child { min-height: 70svh; }
   /* phones: the map shows across the top, the text sits below on the fade */
-  .hero { min-height: 0; align-items: end; padding-top: 46svh; }
-  .hero-map { height: 52%; object-position: 72% 50%; }
-  .hero::before { background: linear-gradient(180deg, rgb(255 249 236 / 0) 0 30%, var(--paper) 48%); }
-  .hero-text { padding: 0 0 var(--s6); }
+  .hero { min-height: 0; align-items: end; padding-top: 40svh; }
+  .hero-map { height: 50%; object-position: 72% 50%; }
+  .hero::before { background: linear-gradient(180deg, transparent 0 28%, var(--page) 46%); }
+  .hero-text { padding: 0 0 var(--s6); gap: var(--s2); }
+  .signrow { flex-direction: column; align-items: start; gap: var(--s2); }
+  .guide strong { font-size: 72px; }
+  .tips .wrap { grid-template-columns: 1fr; gap: var(--s3); } .tips .after-exits { grid-column: auto; }
   .panel { left: var(--s1); right: var(--s1); bottom: var(--s1); width: auto; padding: var(--s1) var(--s2); }
   .panel h3 { font-size: var(--t-sm); margin-bottom: 4px; }
   .month input { height: 40px; }
   .maplibregl-ctrl-bottom-left { display: none; }  /* pinch to zoom on phones */
   #details { max-height: 50%; }  /* keep the selected road visible above the card */
 }
-
-.worst { width: 100%; border-collapse: collapse; margin-top: var(--s3); font-family: var(--sans); font-size: var(--t-sm); }
-.worst th { text-align: left; border-bottom: 2px solid var(--ink); padding: var(--s1); vertical-align: bottom; }
-.worst td { border-bottom: 1px solid var(--rule); padding: var(--s1); vertical-align: middle; }
-.worst td:nth-child(2) { font-weight: 700; font-size: var(--t-md); }
-.worst tbody tr { cursor: pointer; transition: background var(--ease); }
-.worst tbody tr:hover { background: var(--paper); }
-.linkbtn { min-height: 44px; border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
-.chip.resume { background: var(--brand); border-color: var(--brand); color: #fff; }
-.fallback { position: absolute; inset: 0; z-index: 4; background: var(--paper); padding: var(--s2); overflow: auto;
-  font-family: var(--sans); }
-.fallback img, .alert img { display: block; width: 100%; height: auto; margin-top: var(--s2); }
-.alert { margin: var(--s2) auto 0; width: min(40rem, 100% - 32px); padding: var(--s2); border-radius: 16px;
-  background: #fff; border: 2px solid var(--ink); font-family: var(--sans); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* #capture: only the map, full screen, for the build to screenshot as the header picture (hero.webp) */
 .capture .mapwrap { position: fixed; inset: 0; z-index: 99; height: 100vh; }
@@ -197,15 +283,21 @@ footer p + p { margin-top: var(--s1); }
 </style>
 </head>
 <body>
-<header class="site"><div><a href="https://benoliver.dev/">Ben Oliver</a></div></header>
+<header class="site"><div><a href="https://benoliver.dev/">← Ben Oliver</a><button class="themebtn" id="theme" type="button"></button></div></header>
 
 <main>
 <section class="hero">
-  <img class="hero-map" src="hero.webp" alt="" width="2400" height="1140" fetchpriority="high">
+  <img class="hero-map light" src="hero.webp" srcset="hero.webp 2400w, hero-4800.webp 4800w" sizes="(max-width: 700px) 220vw, 100vw" alt="" width="2400" height="1140" loading="lazy">
+  <img class="hero-map dark" src="hero-dark.webp" srcset="hero-dark.webp 2400w, hero-dark-4800.webp 4800w" sizes="(max-width: 700px) 220vw, 100vw" alt="" width="2400" height="1140" loading="lazy">
+  <div class="beam" aria-hidden="true"></div>
   <div class="hero-text">
-  <h1>Where and when Montana drivers hit deer</h1>
-  <p>Road crews pick up about <strong><span data-num="deer_per_day">16</span> dead deer a day</strong> along Montana's state highways. This map shows where they're found, which months are worst, and which roads are riskiest for each trip you take.</p>
-  <a class="btn" href="#map" id="find">Find your road</a>
+  <p class="kicker rise" style="--d:0"><span class="diamond" aria-hidden="true"></span>Montana state highways · 2016–2025</p>
+  <h1 class="rise" style="--d:1">Where and when Montana drivers hit deer</h1>
+  <div class="signrow rise" style="--d:2">
+    <p class="guide"><small>Road crews pick up about</small> <strong data-num="deer_per_day">16</strong> <small>dead deer a day</small></p>
+    <p class="lede">along Montana's state highways. This map shows where they're found, which months are worst, and which roads are riskiest for each trip you take.</p>
+  </div>
+  <p class="actions rise" style="--d:3"><a class="btn" href="#map" id="find">Find your road</a><a class="link" href="#how">How we know this</a></p>
   <noscript><p class="alert">This map needs JavaScript, which is turned off in your browser. Here is the statewide map of deer picked up per mile of road:<img src="fallback.png" alt="Montana state highways colored by deer picked up per mile of road. The worst stretches, in red, are in the western valleys: around Flathead Lake, the Bitterroot, the Missoula area and southwest Montana."></p></noscript>
   <p class="alert" id="data-error" hidden role="alert">Some of this page's data didn't load, so tapping roads won't show details. Please try refreshing the page.</p>
   </div>
@@ -327,20 +419,23 @@ footer p + p { margin-top: var(--s1); }
       <tbody id="worst-rows"></tbody>
     </table>
   </section>
+</div>
 
-  <section id="tips">
-    <h2>What you can do</h2>
-    <p>Our records don't say what time of day deer are hit. The Montana Department of Transportation's advice covers that and more:</p>
-    <ul>
-      <li><b>Watch hardest at dawn and dusk, and in fall and spring</b>, when deer are breeding, migrating and grazing.</li>
-      <li><b>Scan the road edges and ditches</b>, not just the lane ahead. If you see one deer, expect more.</li>
-      <li><b>Use your high beams</b> when there's no oncoming traffic, and obey the speed limit and animal warning signs.</li>
-      <li><b>If a crash can't be avoided, don't swerve.</b> Brake firmly, stay in your lane, and ease off the brake just before impact.</li>
-      <li><b>Afterward</b>, pull off, turn on your flashers, and don't approach a hurt animal. Call the Highway Patrol at <a href="tel:+18556473777">855-647-3777</a>.</li>
-    </ul>
-    <p>Read MDT's full advice: <a href="https://www.mdt.mt.gov/visionzero/people/watchforwildlife.aspx">Watch for Wildlife</a>. If you want to keep the meat from a road-killed deer, Montana Fish, Wildlife &amp; Parks requires a free <a href="https://fwp.mt.gov/buyandapply/vehiclekilledsalvagepermit">salvage permit</a> within 24 hours.</p>
-  </section>
+<div class="shoulder" id="shoulder" aria-hidden="true"></div>
+<section id="tips" class="tips"><div class="wrap">
+  <div><h2>What you can do</h2>
+    <p>Our records don't say what time of day deer are hit. The Montana Department of Transportation's advice covers that and more.</p></div>
+  <ol class="exits">
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 1</span><b>Watch hardest at dawn and dusk, and in fall and spring</b><p>That's when deer are breeding, migrating and grazing.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 2</span><b>Scan the road edges and ditches</b><p>Not just the lane ahead. If you see one deer, expect more.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 3</span><b>Use your high beams</b><p>When there's no oncoming traffic. Obey the speed limit and animal warning signs.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 4</span><b>If a crash can't be avoided, don't swerve</b><p>Brake firmly, stay in your lane, and ease off the brake just before impact.</p></li>
+    <li class="exit"><span class="tab" aria-hidden="true">EXIT 5</span><b>Afterward, pull off and turn on your flashers</b><p>Don't approach a hurt animal. Call the Highway Patrol at <a href="tel:+18556473777">855-647-3777</a>.</p></li>
+  </ol>
+  <p class="after-exits">Read MDT's full advice: <a href="https://www.mdt.mt.gov/visionzero/people/watchforwildlife.aspx">Watch for Wildlife</a>. If you want to keep the meat from a road-killed deer, Montana Fish, Wildlife &amp; Parks requires a free <a href="https://fwp.mt.gov/buyandapply/vehiclekilledsalvagepermit">salvage permit</a> within 24 hours.</p>
+</div></section>
 
+<div class="after">
   <section id="how">
     <h2>How we know this</h2>
     <h3>Where the numbers come from</h3>
@@ -364,7 +459,7 @@ footer p + p { margin-top: var(--s1); }
 <footer><div>
   <p>Ben Oliver · Updated December 2026 · Data: Montana Department of Transportation (carcass pickups, traffic counts, speed limits), Montana Highway Patrol via the Stanford Open Policing Project, U.S. Census Bureau (towns). Basemap © OpenStreetMap contributors, OpenFreeMap.</p>
   <p>For researchers and reporters: <a href="https://benoliver.dev/projects.html">full report and methods</a>.</p>
-  <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver. Map software: MapLibre GL (BSD-3-Clause), PMTiles (BSD-3-Clause).</p>
+  <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver. Map software: MapLibre GL (BSD-3-Clause), PMTiles (BSD-3-Clause). Fonts: Overpass, Overpass Mono, Source Serif 4 (SIL Open Font License).</p>
 </div></footer>
 
 <script>
@@ -411,6 +506,24 @@ const VIEWS = {
 
 let mode = "cc", month = 10, data = null, selected = null, keyOpen = false;
 const $ = s => document.querySelector(s);
+// ---------- light and dark: follow the device until the reader picks one here ----------
+const theme = () => document.documentElement.dataset.theme;
+function setTheme(t, save) {
+  document.documentElement.dataset.theme = t;
+  if (save) try { localStorage.setItem("theme", t); } catch {}
+  $("#theme").textContent = t === "dark" ? "☀ Daylight" : "☾ Night drive";
+  $("#theme").setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  window.onTheme?.();
+}
+setTheme(theme(), false);
+$("#theme").onclick = () => setTheme(theme() === "dark" ? "light" : "dark", true);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  let saved = null; try { saved = localStorage.getItem("theme"); } catch {}
+  if (!saved) setTheme(e.matches ? "dark" : "light", false);
+});
+// the copper center line draws itself in when the shoulder scrolls into view
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("drawn"); o.disconnect(); } }),
+  { threshold: 1 }).observe($("#shoulder"));
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- numbers and charts, filled from data.json ----------
@@ -427,21 +540,21 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
 
 function monthChart(v) {
   const W = 360, H = 170, b = W / 12, y = x => H - 24 - x / 2.5 * (H - 40);
-  const bars = v.map((x, i) => `<rect x="${i * b + 3}" y="${y(x)}" width="${b - 6}" height="${y(0) - y(x)}" fill="${i === 10 ? "#af0000" : "#8a8580"}"/>
-    <text x="${i * b + b / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5e5650">${MONTHS[i].slice(0, 3)}</text>`).join("");
+  const bars = v.map((x, i) => `<rect x="${i * b + 3}" y="${y(x)}" width="${b - 6}" height="${y(0) - y(x)}" style="fill:var(${i === 10 ? "--worst" : "--bar"})"/>
+    <text x="${i * b + b / 2}" y="${H - 8}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${MONTHS[i].slice(0, 3)}</text>`).join("");
   $("#chart-month").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Risk by month compared with the yearly average: ${v.map((x, i) => `${MONTHS[i]} ${x} times`).join(", ")}">
-    ${bars}<line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#1f1a17" stroke-dasharray="4 3"/>
-    <text x="${10 * b + b / 2}" y="${y(v[10]) - 10}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1a17">${v[10].toFixed(1)}×</text></svg>`;
+    ${bars}<line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" style="stroke:var(--ink)" stroke-dasharray="4 3"/>
+    <text x="${10 * b + b / 2}" y="${y(v[10]) - 10}" text-anchor="middle" font-size="13" font-weight="800" style="fill:var(--ink)">${v[10].toFixed(1)}×</text></svg>`;
 }
 function speciesChart(s) {
   const W = 360, H = 150, x = i => 12 + i * (W - 24) / 11, y = v => H - 22 - v / 2.2 * (H - 36);
-  const line = (v, c) => `<polyline fill="none" stroke="${c}" stroke-width="3" points="${v.map((p, i) => `${x(i)},${y(p)}`).join(" ")}"/>`;
+  const line = (v, c) => `<polyline fill="none" style="stroke:var(${c})" stroke-width="3" points="${v.map((p, i) => `${x(i)},${y(p)}`).join(" ")}"/>`;
   $("#chart-species").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mule deer peak at ${s.mule[10]} times average in November; white-tailed deer at ${s.whitetail[10]} in November and ${s.whitetail[0]} in January.">
-    <line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#8a8580" stroke-dasharray="4 3"/>
-    ${line(s.whitetail, "#1b7837")}${line(s.mule, "#762a83")}
-    ${MONTHS.map((m, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#5e5650">${m.slice(0, 3)}</text>`).join("")}
-    <text x="${x(10)}" y="${y(s.mule[10]) - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#762a83">Mule deer</text>
-    <text x="${x(1)}" y="${y(s.whitetail[0]) - 10}" font-size="12" font-weight="700" fill="#1b7837">Whitetail</text></svg>`;
+    <line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" style="stroke:var(--line)" stroke-dasharray="4 3"/>
+    ${line(s.whitetail, "--whitetail")}${line(s.mule, "--mule")}
+    ${MONTHS.map((m, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" style="fill:var(--muted)">${m.slice(0, 3)}</text>`).join("")}
+    <text x="${x(10)}" y="${y(s.mule[10]) - 8}" text-anchor="end" font-size="12" font-weight="800" style="fill:var(--mule)">Mule deer</text>
+    <text x="${x(1)}" y="${y(s.whitetail[0]) - 10}" font-size="12" font-weight="800" style="fill:var(--whitetail)">Whitetail</text></svg>`;
 }
 function speedChart(r) {
   const max = 1.4;
@@ -461,7 +574,7 @@ function worstList() {
   const top = [...best.values()].sort((a, b) => data.stretches[b][3] - data.stretches[a][3]).slice(0, 15);
   $("#worst-rows").innerHTML = top.map(sid => {
     const [route, county, near, n, , , , , rc] = data.stretches[sid];
-    return `<tr data-sid="${sid}"><td><b>${roadName(route)}</b><br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
+    return `<tr data-sid="${sid}"><td><span class="route">${roadName(route)}</span><br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
       <td><span class="dot" style="background:${TIER[rc]}"></span>${rc ? WORST[rc - 1] : "Too little traffic to rank"}</td>
       <td><button class="linkbtn">Map →<span class="sr-only">: ${roadName(route)} ${near ? `near ${near}` : ""}</span></button></td></tr>`;
   }).join("");
@@ -476,13 +589,16 @@ let map, ready = false;
 const showFallback = () => { if (!ready) $("#fallback").hidden = false; };
 setTimeout(showFallback, 20000);
 const CAPTURE = location.hash === "#capture";
+// basemaps for the two themes; switching rebuilds the deer layers on the new style (see setup)
+const STYLES = { light: "https://tiles.openfreemap.org/styles/liberty", dark: "https://tiles.openfreemap.org/styles/dark" };
+window.onTheme = () => map?.setStyle(STYLES[theme()], { diff: false });
 document.documentElement.classList.toggle("capture", CAPTURE);
 try {
 const protocol = new pmtiles.Protocol();
 maplibregl.addProtocol("pmtiles", protocol.tile);
 map = new maplibregl.Map({
-  container: "map", style: "https://tiles.openfreemap.org/styles/liberty",
-  bounds: VIEWS.state.bounds, fitBoundsOptions: { padding: CAPTURE ? { top: 24, bottom: 24, right: 24, left: innerWidth * 0.44 } : PAD() }, maxZoom: 15, minZoom: 4,
+  container: "map", style: STYLES[theme()],
+  bounds: VIEWS.state.bounds, fitBoundsOptions: { padding: CAPTURE ? { top: 24, bottom: 24, right: 24, left: innerWidth * 0.5 } : PAD() }, maxZoom: 15, minZoom: 4,
   cooperativeGestures: matchMedia("(pointer: coarse)").matches,  // one finger scrolls the page, two move the map
   attributionControl: { compact: true },
 });
@@ -517,21 +633,33 @@ function paint() {
   }
 }
 
-map.on("load", () => {
+// runs on every style load: the first one, and again after each light/dark switch
+map.on("style.load", () => {
   ready = true; $("#fallback").hidden = true;
-  // quiet the basemap: no 3D buildings, and plain white highways so their colors can't be read as data
+  const dark = theme() === "dark";
   if (map.getLayer("building-3d")) map.removeLayer("building-3d");
   for (const l of map.getStyle().layers) {
-    if (/^(road|bridge|tunnel)_(motorway|trunk_primary|secondary_tertiary|motorway_link|link)$/.test(l.id))
-      map.setPaintProperty(l.id, "line-color", "#ffffff");
-    if (/^(road|bridge|tunnel)_.*casing$/.test(l.id)) map.setPaintProperty(l.id, "line-color", "#c9c9c9");
+    const set = (k, v) => map.setPaintProperty(l.id, k, v), sl = l["source-layer"];
+    if (!dark) {
+      // quiet the basemap: plain white highways, so their colors can't be read as data
+      if (/^(road|bridge|tunnel)_(motorway|trunk_primary|secondary_tertiary|motorway_link|link)$/.test(l.id)) set("line-color", "#ffffff");
+      if (/^(road|bridge|tunnel)_.*casing$/.test(l.id)) set("line-color", "#c9c9c9");
+    } else {
+      // night: the dark style, tinted to the page's green-black, with labels light enough to read
+      if (l.type === "background") set("background-color", "#0f1312");
+      else if (l.type === "fill" && sl === "water") set("fill-color", "#15232b");
+      else if (l.type === "line" && sl === "waterway") set("line-color", "#1b2d38");
+      else if (l.type === "fill" && (sl === "landcover" || sl === "landuse")) set("fill-color", "#141b18");
+      else if (l.type === "symbol" && sl === "place") { set("text-color", "#b3ae9e"); set("text-halo-color", "#0f1312"); }
+      else if (l.id === "boundary_state") map.setLayoutProperty(l.id, "visibility", "none");
+    }
   }
   const firstLabel = map.getStyle().layers.find(l => l.type === "symbol").id;
   // state borders: solid and visible at every zoom (the style draws them faint and dashed, like counties)
   map.addLayer({ id: "state-border", type: "line", source: "openmaptiles", "source-layer": "boundary",
     filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
     layout: { "line-join": "round" },
-    paint: { "line-color": "#6b6560", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.2, 8, 2, 12, 3] } }, firstLabel);
+    paint: { "line-color": dark ? "#7d857f" : "#6b6560", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.2, 8, 2, 12, 3] } }, firstLabel);
   // the style's own shields only appear up close; ours (below) cover every state highway at every zoom
   for (const id of ["highway-shield-us-interstate", "road_shield_us"]) if (map.getLayer(id)) map.removeLayer(id);
   map.addSource("deer", { type: "vector", url: "pmtiles://" + new URL("deer.pmtiles", location.href).href });
@@ -541,7 +669,7 @@ map.on("load", () => {
     map.addLayer({ ...base, id: `c-${l}`, paint: { "line-color": "#1f1a17", "line-opacity": 0.75 } }, firstLabel);
     map.addLayer({ ...base, id: `d-${l}` }, firstLabel);
     map.addLayer({ ...base, id: `s-${l}`, filter: ["==", ["get", "sid"], -1],
-                   paint: { "line-color": "#1f1a17", "line-width": 9, "line-opacity": 0.45 } }, `c-${l}`);
+                   paint: { "line-color": dark ? "#ffffff" : "#1f1a17", "line-width": 9, "line-opacity": dark ? 0.4 : 0.45 } }, `c-${l}`);
   }
   // road shields; interstates win when two would overlap
   map.addLayer({ id: "shields", type: "symbol", source: "deer", "source-layer": "rt", minzoom: 4,
@@ -555,6 +683,7 @@ map.on("load", () => {
       "icon-rotation-alignment": "viewport", "text-rotation-alignment": "viewport",
       "text-field": ["get", "ref"], "text-font": ["Noto Sans Regular"], "text-size": 10 } }, firstLabel);
   setMode(mode);
+  if (selected) for (const l of ["str", "lix"]) map.setFilter(`s-${l}`, ["==", ["get", "sid"], +selected]);  // keep the picked road picked
 });
 
 // ---------- switching maps ----------
@@ -636,8 +765,8 @@ function spark(months, peak) {  // 12 little bars, the worst month darkest
   const max = Math.max(...months), W = 288, H = 72, bw = W / 12;
   const bars = months.map((v, i) => {
     const h = max ? Math.max(1, (v / max) * (H - 18)) : 0;
-    return `<rect x="${i * bw + 2}" y="${H - 16 - h}" width="${bw - 4}" height="${h}" fill="${i === peak ? "#1f1a17" : "#a39d97"}"/>
-            <text x="${i * bw + bw / 2}" y="${H - 3}" text-anchor="middle" font-size="11" fill="#5e5650">${MONTHS[i][0]}</text>`;
+    return `<rect x="${i * bw + 2}" y="${H - 16 - h}" width="${bw - 4}" height="${h}" style="fill:var(${i === peak ? "--worst" : "--bar"})"/>
+            <text x="${i * bw + bw / 2}" y="${H - 3}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${MONTHS[i][0]}</text>`;
   }).join("");
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Deer picked up by month: ${months.map((v, i) => `${MONTHS[i]} ${v}`).join(", ")}">${bars}</svg>`;
 }
@@ -710,7 +839,14 @@ function go(view) {
 const steps = [...document.querySelectorAll(".step")];
 $("#dots").innerHTML = steps.map((st, i) => `<button aria-label="Step ${i + 1} of ${steps.length}: ${st.querySelector("h2").textContent}"><i></i></button>`).join("");
 const dots = [...$("#dots").children];
-dots.forEach((d, i) => d.onclick = () => steps[i].scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }));
+const goTo = el => el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+dots.forEach((d, i) => d.onclick = () => goTo(steps[i]));
+steps.forEach((st, i) => {  // a button on every card, for readers who'd rather tap than scroll
+  const b = document.createElement("button");
+  b.className = "next"; b.textContent = steps[i + 1] ? "Next ↓" : "See the worst roads ↓";
+  b.onclick = () => steps[i + 1] ? goTo(steps[i + 1]) : $("#worst").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  st.querySelector(".card").append(b);
+});
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting || e.target === lastStep) return;
   lastStep = e.target;

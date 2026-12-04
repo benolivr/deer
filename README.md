@@ -17,3 +17,4 @@ npx http-server . -p 8137
 Map and data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Free to reuse with credit to Ben Oliver.
 Basemap: [OpenFreeMap](https://openfreemap.org/), with data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 Bundled libraries in `vendor/`: MapLibre GL JS 5.24.1 and PMTiles 4.5.0, both BSD-3-Clause (license files included).
+Fonts in `fonts/`: Overpass, Overpass Mono and Source Serif 4 (Latin subsets), SIL Open Font License 1.1 (license files included).

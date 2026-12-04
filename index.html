@@ -275,6 +275,10 @@ footer p + p { margin-top: var(--s1); }
   .signrow { flex-direction: column; align-items: start; gap: var(--s2); }
   .guide strong { font-size: 72px; }
   .tips .wrap { grid-template-columns: 1fr; gap: var(--s3); } .tips .after-exits { grid-column: auto; }
+  /* phones: the exit signs in one row that scrolls sideways, edge to edge; the next sign peeks in to show there's more */
+  .exits { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(16rem, 78%); overflow-x: auto;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin-inline: -16px; padding: 18px 16px 10px; }
+  .exit { scroll-snap-align: start; }
   .panel { left: var(--s1); right: var(--s1); bottom: var(--s1); width: auto; padding: var(--s1) var(--s2); }
   .panel h3 { font-size: var(--t-sm); margin-bottom: 4px; }
   .month input { height: 40px; }

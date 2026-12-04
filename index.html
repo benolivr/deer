@@ -67,8 +67,10 @@ button, input { font: inherit; color: inherit; }
 /* green guide sign: white border inset from the edge, rounded corners */
 .guide { background: var(--lubrecht); color: #fff; border-radius: 12px; padding: 14px 22px 10px; text-align: center;
   box-shadow: inset 0 0 0 4px var(--lubrecht), inset 0 0 0 6px #fff; display: inline-grid; justify-items: center; flex: none; }
-.guide small { font: 800 13px/1.15 var(--sign); letter-spacing: .08em; text-transform: uppercase; }
-.guide strong { font: 900 88px/0.95 var(--sign); letter-spacing: -.02em; }
+/* letter-spacing also trails the last letter; the opposite margin re-centers each line */
+.guide small { font: 800 13px/1.15 var(--sign); letter-spacing: .08em; margin-right: -.08em; text-transform: uppercase; }
+/* Overpass reserves deep descender space the digits never use: pull the number down and the bottom line up so the gaps match */
+.guide strong { font: 900 88px/0.95 var(--sign); letter-spacing: -.05em; margin: .08em .05em -.09em 0; }
 .diamond { width: 15px; height: 15px; background: var(--copper); border: 2px solid #17231f; border-radius: 2px; transform: rotate(45deg); flex: none; }
 /* the road edge between sections: white edge line, copper center line that draws itself in */
 .shoulder { height: 34px; background: var(--shoulder); position: relative; }
@@ -654,7 +656,8 @@ map.on("style.load", () => {
       else if (l.id === "boundary_state") map.setLayoutProperty(l.id, "visibility", "none");
     }
   }
-  const firstLabel = map.getStyle().layers.find(l => l.type === "symbol").id;
+  // our layers go above every basemap line and fill (some styles put labels before their roads) but under the labels on top
+  const L = map.getStyle().layers, firstLabel = L[L.findLastIndex(l => l.type !== "symbol") + 1].id;
   // state borders: solid and visible at every zoom (the style draws them faint and dashed, like counties)
   map.addLayer({ id: "state-border", type: "line", source: "openmaptiles", "source-layer": "boundary",
     filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],

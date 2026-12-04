@@ -1,6 +1,6 @@
 # Where and when Montana drivers hit deer
 
-Interactive map of deer picked up along Montana's state highways, 2016–2025 (2017 left out because much of its spring and summer pickup was never recorded): https://benolivr.github.io/deer/
+Interactive map of deer picked up along Montana's state highways, 2016–2025 (2017 left out because much of its spring and summer pickup was never recorded): https://benoliver.dev/deer/
 
 The data files (`deer.pmtiles`, `data.json`) are built by `build_web.py` in the graduate project from Montana Department of Transportation carcass records, traffic counts and speed limits; Montana Highway Patrol stops (Stanford Open Policing Project); and U.S. Census places. A personal graduate research project by Ben Oliver; not peer reviewed.
 

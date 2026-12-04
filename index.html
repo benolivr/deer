@@ -381,7 +381,7 @@ const MODES = {
   sp: { title: "Which deer are hit here", colors: ["#c4c4c4", "#1b7837", "#7fbf7b", "#9c9c9c", "#af8dc3", "#762a83"],
         labels: ["Mostly white-tailed deer", "More whitetails than usual", "Typical mix (1 in 4 mule deer)",
                  "More mule deer than usual", "Mostly mule deer"], none: "Too few deer to tell",
-        width: [0.6, 3, 2, 1, 2, 3], op: [0.45, 1, 0.7, 0.5, 0.7, 1] },
+        width: [0.6, 3, 2, 1, 2, 3], op: [1, 1, 1, 1, 1, 1], outline: [1, 5] },
 };
 const PHONE = matchMedia("(max-width: 899px)").matches;
 // room for the search bar and buttons, and on phones for the legend along the bottom
@@ -490,7 +490,8 @@ function paint() {
   const width = k => ["interpolate", ["linear"], ["zoom"], 5, ["*", w, 0.8 * k], 9, ["*", w, 1.4 * k], 13, ["*", w, 2.6 * k]];
   const sortKey = mode === "sh" || mode === "sp" ? ["abs", ["-", v, 3]] : v;
   const opacity = ["match", v, ...m.op.flatMap((o, i) => i ? [i, o] : []), m.op[0]];
-  const strong = ["match", v, ...m.op.flatMap((o, i) => i && o === 1 ? [i, 1] : []), 0];  // gets a dark outline
+  const outlined = m.outline || m.op.flatMap((o, i) => i && o === 1 ? [i] : []);
+  const strong = ["match", v, ...outlined.flatMap(i => [i, 1]), 0];  // gets a dark outline
   for (const l of ["str", "lix"]) {
     map.setPaintProperty(`d-${l}`, "line-color", color);
     map.setPaintProperty(`d-${l}`, "line-width", width(1));

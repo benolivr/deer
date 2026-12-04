@@ -1,0 +1,2 @@
+pmtiles 4.5.0 (https://github.com/protomaps/PMTiles), BSD-3-Clause license, Copyright Protomaps LLC.
+Full text: https://github.com/protomaps/PMTiles/blob/main/LICENSE

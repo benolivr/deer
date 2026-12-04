@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where and when Montana drivers hit deer</title>
+<meta name="description" content="An interactive map of deer picked up along Montana's state highways, 2016–2025: where, when, and which roads are riskiest for each trip.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://benolivr.github.io/deer/">
+<meta property="og:title" content="Where and when Montana drivers hit deer">
+<meta property="og:description" content="An interactive map of deer picked up along Montana's state highways, 2016–2025: where, when, and which roads are riskiest for each trip.">
+<meta property="og:image" content="https://benolivr.github.io/deer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Montana's state highways colored by how many dead deer were picked up, worst stretches in red.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://benolivr.github.io/deer/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2370002e'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23fff' text-anchor='middle'%3EBO%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<script src="vendor/maplibre-gl.js"></script>  <!-- 5.24.1, bundled so a library update can't break the page -->
+<script src="vendor/pmtiles.js"></script>  <!-- 4.5.0 -->
+<style>
+/* 8px grid; 1.25 type scale on an 18px base: 14.4, 18, 22.5, 28.1, 35.2 */
+:root {
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px;
+  --t-sm: .8rem; --t-md: 1rem; --t-lg: 1.25rem; --t-xl: 1.563rem; --t-xxl: 1.953rem;
+  --paper: #fff9ec; --cream: #efe8d4; --ink: #1f1a17; --muted: #5e5650; --rule: #d8c9a4; --brand: #70002e;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease: 150ms ease-out;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 18px; }
+body { font: 1rem/1.6 var(--serif); color: var(--ink); background: var(--cream); }
+a { color: var(--brand); text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--sans); line-height: 1.2; }
+h1 { font-size: var(--t-xxl); }
+h2 { font-size: var(--t-xl); margin-bottom: var(--s2); }
+h3 { font-size: var(--t-lg); margin: var(--s3) 0 var(--s1); }
+p + p { margin-top: var(--s2); }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* header: the portfolio's bar, kept slim */
+.site { background: var(--brand); color: #fff; font-family: var(--sans); font-size: var(--t-sm); }
+.site div { width: min(64rem, 100% - 32px); margin: 0 auto; padding: var(--s1) 0; }
+.site a { color: #fff; text-decoration: none; font-weight: 700; }
+
+.hero { width: min(72rem, 100% - 32px); margin: 0 auto; padding: var(--s8) 0 var(--s6);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s6); align-items: center;
+  overflow-x: clip; }  /* the drifting map grows a little; don't let it widen the page */
+.hero-map { width: 100%; height: auto; }
+/* the picture drifts down, grows and fades as it scrolls away, handing over to the live map below */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-map { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes drift { to { transform: translateY(45%) scale(1.15); opacity: 0; } }
+  }
+}
+.hero p { font-size: var(--t-lg); margin: var(--s3) 0 var(--s4); color: var(--muted); }
+.hero p strong { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: var(--s1); min-height: 48px; padding: 0 var(--s3);
+  border: 0; border-radius: 24px; background: var(--ink); color: #fff; font-family: var(--sans); font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: transform var(--ease), background var(--ease); }
+.btn:hover { background: #3a332e; }
+.btn:active { transform: scale(.96); }
+
+/* story: steps on the left, map stays put on the right; on phones the map sits on top */
+.story { display: grid; grid-template-columns: minmax(320px, 30rem) 1fr; }
+.steps { padding: 0 var(--s4) 40vh; }
+.step { min-height: 65vh; display: flex; align-items: center; }
+.step:first-child { min-height: 60vh; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; padding: var(--s3); }
+.card h2 { font-size: var(--t-lg); margin-bottom: var(--s1); }
+.mapwrap { position: sticky; top: 0; height: 100vh; height: 100svh; }
+#map { position: absolute; inset: 0; }
+
+
+/* map chrome: neutral, so the only strong colors on screen are data */
+.ui { position: absolute; z-index: 3; font-family: var(--sans); font-size: var(--t-sm); }
+.top { top: var(--s1); left: var(--s1); right: var(--s1); display: grid; gap: var(--s1); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.search { position: relative; max-width: 26rem; }
+.search input { width: 100%; height: 48px; padding: 0 var(--s2); border: 1px solid #8a8580; border-radius: 24px;
+  background: #fff; font-size: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.results { list-style: none; margin-top: 4px; background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.results:empty { display: none; }
+.results button, .results p { width: 100%; min-height: 48px; padding: 0 var(--s2); border: 0; background: none;
+  text-align: left; cursor: pointer; display: flex; align-items: center; gap: var(--s1); }
+.results p { color: var(--muted); cursor: default; }
+.results button:hover, .results button:focus-visible { background: #eef3fb; }
+.results small { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.chip { flex: none; min-height: 40px; padding: 0 var(--s2); border-radius: 20px; border: 1px solid #8a8580;
+  background: #fff; color: var(--ink); cursor: pointer; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  transition: transform var(--ease), background var(--ease); }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"], .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.more { position: relative; }
+.more summary { list-style: none; display: flex; align-items: center; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: "▾"; margin-left: 6px; }
+.menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; display: grid; gap: 4px; padding: var(--s1);
+  background: #fff; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.25); min-width: 13rem; }
+.menu .chip { box-shadow: none; text-align: left; }
+.ramp { display: flex; gap: 2px; }
+.seg { flex: 1 1 0; min-width: 0; }  /* equal widths, whatever the label */
+.seg i { display: block; height: 10px; border-radius: 2px; }
+.seg span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.2; color: var(--muted); }
+.morekey summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--brand);
+  text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
+.morekey .key { margin-top: 4px; }
+.dots { left: var(--s1); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
+.dots button { width: 24px; height: 24px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots i { width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: #fff; }
+.dots button[aria-current] i { background: var(--ink); }
+.panel { right: var(--s1); bottom: var(--s4); width: min(20rem, calc(100% - 16px)); background: #fff; border-radius: 16px;
+  padding: var(--s2); box-shadow: 0 2px 8px rgba(0,0,0,.25); max-height: calc(100% - 140px); overflow-y: auto; }
+.panel h3 { font-size: var(--t-md); margin: 0 0 var(--s1); }
+.key { list-style: none; display: grid; gap: 4px; }
+.key li { display: flex; align-items: center; gap: var(--s1); }
+.sw { flex: none; width: 32px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.hint { margin-top: var(--s1); color: var(--muted); }
+.month { margin-top: var(--s1); }
+.month label { font-weight: 600; display: block; }
+.month input { width: 100%; height: 48px; accent-color: var(--ink); }
+.close { float: right; width: 48px; height: 48px; margin: -12px -12px 0 0; border: 0; background: none;
+  font-size: var(--t-xl); cursor: pointer; border-radius: 24px; }
+.close:hover { background: #eee; }
+.big { font-size: var(--t-lg); font-weight: 700; line-height: 1.3; margin: 4px 0 var(--s1); }
+.rank { display: flex; gap: var(--s1); align-items: baseline; margin-top: 4px; }
+.rank .sw { height: 12px; width: 12px; border-radius: 6px; transform: translateY(1px); }
+.facts { margin-top: var(--s1); color: var(--muted); }
+.spark { display: block; width: 100%; height: 72px; margin-top: var(--s1); }
+
+/* charts in the story cards */
+.chart { margin-top: var(--s2); font-family: var(--sans); font-size: var(--t-sm); }
+.chart svg { display: block; width: 100%; height: auto; }
+.bars { display: grid; gap: var(--s1); }
+.bar { display: grid; grid-template-columns: 6.5rem 1fr 3rem; align-items: center; gap: var(--s1); }
+.bar i { display: block; height: 16px; background: #6c6c6c; border-radius: 2px; }
+.bar.base i { background: #b0aaa4; }
+.note { color: var(--muted); font-size: var(--t-sm); font-family: var(--sans); margin-top: var(--s1); }
+
+/* after the story */
+.after { width: min(40rem, 100% - 32px); margin: 0 auto; padding: var(--s12) 0 var(--s8); }
+.after section + section { margin-top: var(--s12); }
+.after ul { padding-left: var(--s3); }
+.after li + li { margin-top: var(--s1); }
+footer { border-top: 1px solid var(--rule); padding: var(--s4) 0 var(--s6); font-family: var(--sans);
+  font-size: var(--t-sm); color: var(--muted); }
+footer div { width: min(40rem, 100% - 32px); margin: 0 auto; }
+footer p + p { margin-top: var(--s1); }
+.maplibregl-ctrl-attrib { font-family: var(--sans); }
+@media (max-width: 899px) {
+  .story { display: flex; flex-direction: column; }
+  .mapwrap { order: -1; height: 66svh; z-index: 2; border-bottom: 1px solid var(--rule); }
+  .steps { padding: 0 var(--s2) 20vh; }
+  .step, .step:first-child { min-height: 70svh; }
+  .hero { grid-template-columns: 1fr; padding-top: var(--s6); }
+  .hero-map { max-width: 28rem; }
+  .panel { left: var(--s1); right: var(--s1); bottom: var(--s1); width: auto; padding: var(--s1) var(--s2); }
+  .panel h3 { font-size: var(--t-sm); margin-bottom: 4px; }
+  .month input { height: 40px; }
+  .maplibregl-ctrl-bottom-left { display: none; }  /* pinch to zoom on phones */
+  #details { max-height: 50%; }  /* keep the selected road visible above the card */
+}
+
+.worst { width: 100%; border-collapse: collapse; margin-top: var(--s3); font-family: var(--sans); font-size: var(--t-sm); }
+.worst th { text-align: left; border-bottom: 2px solid var(--ink); padding: var(--s1); vertical-align: bottom; }
+.worst td { border-bottom: 1px solid var(--rule); padding: var(--s1); vertical-align: middle; }
+.worst td:nth-child(2) { font-weight: 700; font-size: var(--t-md); }
+.worst tbody tr { cursor: pointer; transition: background var(--ease); }
+.worst tbody tr:hover { background: var(--paper); }
+.linkbtn { min-height: 44px; border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
+.chip.resume { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fallback { position: absolute; inset: 0; z-index: 4; background: var(--paper); padding: var(--s2); overflow: auto;
+  font-family: var(--sans); }
+.fallback img, .alert img { display: block; width: 100%; height: auto; margin-top: var(--s2); }
+.alert { margin: var(--s2) auto 0; width: min(40rem, 100% - 32px); padding: var(--s2); border-radius: 16px;
+  background: #fff; border: 2px solid var(--ink); font-family: var(--sans); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="site"><div><a href="https://benolivr.github.io/">Ben Oliver</a></div></header>
+
+<main>
+<section class="hero">
+  <div class="hero-text">
+  <h1>Where and when Montana drivers hit deer</h1>
+  <p>Road crews pick up about <strong><span data-num="deer_per_day">16</span> dead deer a day</strong> along Montana's state highways. This map shows where they're found, which months are worst, and which roads are riskiest for each trip you take.</p>
+  <a class="btn" href="#map" id="find">Find your road</a>
+  <noscript><p class="alert">This map needs JavaScript, which is turned off in your browser. Here is the statewide map of deer picked up per mile of road:<img src="fallback.png" alt="Montana state highways colored by deer picked up per mile of road. The worst stretches, in red, are in the western valleys: around Flathead Lake, the Bitterroot, the Missoula area and southwest Montana."></p></noscript>
+  <p class="alert" id="data-error" hidden role="alert">Some of this page's data didn't load, so tapping roads won't show details. Please try refreshing the page.</p>
+  </div>
+  <img class="hero-map" src="hero.png" alt="" width="1095" height="636">
+</section>
+
+<div class="story">
+  <div class="steps">
+    <div class="step" data-mode="cc" data-view="state"><div class="card">
+      <h2>Where the most deer are hit</h2>
+      <p>Each line is a stretch of state highway, colored by how many dead deer crews picked up along it. <b>Red stretches are among the worst 1% in Montana.</b></p>
+      <p>The problem is concentrated: nearly <b><span data-num="top1_pct">1 in 5</span></b> of all the deer picked up came from just 1% of highway miles.</p>
+    </div></div>
+
+    <div class="step" data-mode="cc" data-view="flathead"><div class="card">
+      <h2>The worst single miles</h2>
+      <p>US-93 along the north end of Flathead Lake, between Somers and Lakeside, has some of the highest counts in the state: <b>up to 36 deer a year on a single mile</b>.</p>
+      <p>Tap any stretch of road to see its numbers.</p>
+    </div></div>
+
+    <div class="step" data-mode="rc" data-view="state"><div class="card">
+      <h2>Where each trip is riskiest</h2>
+      <p>Busy roads see more dead deer partly because they carry more cars. This map divides by traffic, so it shows <b>the risk for each mile you drive</b>.</p>
+      <p>The two maps answer different questions. The first shows where fences and wildlife crossings would prevent the most crashes. This one shows where drivers should be most alert.</p>
+    </div></div>
+
+    <div class="step" data-mode="sh" data-view="kalispell"><div class="card">
+      <h2>What changes when traffic is counted</h2>
+      <p>Around Kalispell, US-93, US-2 and MT-35 have lots of deer, but they also carry so many cars that each trip is <b>lower risk</b> than the count suggests (blue).</p>
+      <p>Quiet rural highways move the other way (red): fewer deer in total, but far fewer cars, so each trip is riskier. Interstates drop the most.</p>
+    </div></div>
+
+    <div class="step" data-mode="rc" data-view="sunriver"><div class="card">
+      <h2>Quiet roads can be the riskiest</h2>
+      <p>Few people live along the Sun River, yet MT-200 between Fort Shaw and Vaughn is <b>among the worst 1% on both maps</b>. The road hugs the river, and so do the deer.</p>
+      <p>MT-21 west of Simms sees only a handful of deer a year, but it carries so little traffic that each trip there is also among the worst 1%.</p>
+    </div></div>
+
+    <div class="step" data-mode="mo" data-view="state"><div class="card">
+      <h2>When is it worst?</h2>
+      <p><b>November</b>, when deer are in their breeding season (the rut). The risk for each mile you drive is nearly <b>twice the yearly average</b>. Summer is the calmest, at about two-thirds of average.</p>
+      <p>Use the month slider on the map to watch it change.</p>
+      <figure class="chart" id="chart-month" aria-describedby="chart-month-cap"></figure>
+      <p class="note" id="chart-month-cap">Risk for each mile driven, statewide, compared with the yearly average (dashed line). 2017 is left out (see "How we know this").</p>
+    </div></div>
+
+    <div class="step" data-mode="pt" data-view="state"><div class="card">
+      <h2>Some roads have their own seasons</h2>
+      <p>About <b><span data-num="pattern_total">670</span> miles</b> of highway don't follow the statewide calendar. They fall into three groups:</p>
+      <ul class="note" style="font-size:var(--t-md);font-family:var(--serif);color:var(--ink);padding-left:var(--s3)">
+        <li><b>Stays bad all winter</b>, December to March (<span data-num="pm_winter">209</span> miles)</li>
+        <li><b>A sharp spike in November</b> (<span data-num="pm_nov">141</span> miles)</li>
+        <li><b>The usual fall peak, but much stronger</b> (<span data-num="pm_state">320</span> miles)</li>
+      </ul>
+      <p>Only stretches whose pattern is too strong to be chance are colored. The same three groups show up when the years are split in half.</p>
+    </div></div>
+
+    <div class="step" data-mode="sp" data-view="state"><div class="card">
+      <h2>Two kinds of deer, two maps</h2>
+      <p>Crews record whether each deer is a mule deer or a white-tailed deer. About 1 in 4 are mule deer, but <b>the two are hit in different places</b>: their worst stretches overlap on only <b><span data-num="sp_shared">1</span> mile out of about 160</b>.</p>
+      <p>Mule deer spike harder in November. Whitetails stay high into winter.</p>
+      <figure class="chart" id="chart-species" aria-describedby="chart-species-cap"></figure>
+      <p class="note" id="chart-species-cap">Each species' risk per mile driven by month, compared with its own yearly average.</p>
+    </div></div>
+
+    <div class="step" data-mode="rc" data-view="state"><div class="card">
+      <h2>Speed</h2>
+      <p>Comparing roads of the same type and traffic, those signed <b>45 mph or less see about a quarter</b> as many deer per mile driven as 65–70 mph roads. Most of those slow roads are in and near towns, so it isn't only speed. Above 50 mph the differences are small and uncertain.</p>
+      <div class="chart bars" id="chart-speed" role="img" aria-label="Deer per mile driven compared with 65 to 70 mph roads: 45 or less, 0.27 times; 50 to 60, 0.95; 65 to 70, 1; 75 to 80, 1.29, uncertain."></div>
+      <p>Highway Patrol speeding stops <b>don't happen where the deer are</b>. Troopers write most of them near towns and on interstates, while the deer hotspots are on rural two-lane highways. The worst stretches see <span data-num="stops_top1">2.1</span> stops per million miles driven, against <span data-num="stops_all">3.3</span> on a typical highway.</p>
+      <p class="note">Speeding stops: Montana Highway Patrol, 2009–2017. A stop shows where a trooper was, not every driver who sped.</p>
+    </div></div>
+
+    <div class="step" data-mode="rc" data-view="state"><div class="card">
+      <h2>Now look up your own drive</h2>
+      <p>Search a town or highway at the top of the map, switch between the maps with the buttons, and tap any stretch to see how many deer were picked up there and in which months.</p>
+    </div></div>
+  </div>
+
+  <div class="mapwrap">
+    <div id="map" role="region" aria-label="Map of deer picked up on Montana state highways"></div>
+    <div class="ui top">
+      <div class="search" role="search">
+        <label for="q" class="sr-only">Search a Montana town or highway</label>
+        <input id="q" type="search" placeholder="Search a town or highway, like Missoula or US-93" autocomplete="off" aria-controls="results">
+        <ul class="results" id="results" aria-live="polite"></ul>
+      </div>
+      <div class="chips" role="group" aria-label="Choose a map">
+        <button class="chip resume" id="resume" hidden>↺ Back to the story</button>
+        <button class="chip" data-mode="cc">Most deer</button>
+        <button class="chip" data-mode="rc">Riskiest trips</button>
+        <details class="more" id="more"><summary class="chip" id="more-label">More maps</summary>
+          <div class="menu">
+            <button class="chip" data-mode="mo">By month</button>
+            <button class="chip" data-mode="sh">Busy vs. quiet roads</button>
+            <button class="chip" data-mode="pt">Seasonal roads</button>
+            <button class="chip" data-mode="sp">Mule or whitetail</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <nav class="ui dots" id="dots" aria-label="Story progress"></nav>
+    <div class="ui panel" id="legend" aria-live="polite"></div>
+    <div class="ui panel" id="details" hidden aria-live="polite" tabindex="-1" aria-label="Details for the selected road"></div>
+    <div class="fallback" id="fallback" hidden>
+      <p><b>The interactive map couldn't load on this device.</b> Here is the statewide map of deer picked up per mile of road. The worst stretches are red, then orange, yellow, green and blue.</p>
+      <img src="fallback.png" alt="Montana state highways colored by deer picked up per mile of road. The worst stretches, in red, are in the western valleys: around Flathead Lake, the Bitterroot, the Missoula area and southwest Montana.">
+    </div>
+  </div>
+</div>
+
+<div class="after">
+  <section id="worst">
+    <h2>The roads with the most deer</h2>
+    <p>The worst single mile on each road, ranked by deer picked up there from 2016 to 2025 (not counting 2017). The last column shows how risky each trip there is once traffic is counted.</p>
+    <table class="worst">
+      <caption class="sr-only">Roads with the most deer picked up on a single mile</caption>
+      <thead><tr><th scope="col">Road</th><th scope="col">Deer</th><th scope="col">Risk for each mile you drive</th><th scope="col"><span class="sr-only">Map</span></th></tr></thead>
+      <tbody id="worst-rows"></tbody>
+    </table>
+  </section>
+
+  <section id="tips">
+    <h2>What you can do</h2>
+    <p>Our records don't say what time of day deer are hit. The Montana Department of Transportation's advice covers that and more:</p>
+    <ul>
+      <li><b>Watch hardest at dawn and dusk, and in fall and spring</b>, when deer are breeding, migrating and grazing.</li>
+      <li><b>Scan the road edges and ditches</b>, not just the lane ahead. If you see one deer, expect more.</li>
+      <li><b>Use your high beams</b> when there's no oncoming traffic, and obey the speed limit and animal warning signs.</li>
+      <li><b>If a crash can't be avoided, don't swerve.</b> Brake firmly, stay in your lane, and ease off the brake just before impact.</li>
+      <li><b>Afterward</b>, pull off, turn on your flashers, and don't approach a hurt animal. Call the Highway Patrol at <a href="tel:+18556473777">855-647-3777</a>.</li>
+    </ul>
+    <p>Read MDT's full advice: <a href="https://www.mdt.mt.gov/visionzero/people/watchforwildlife.aspx">Watch for Wildlife</a>. If you want to keep the meat from a road-killed deer, Montana Fish, Wildlife &amp; Parks requires a free <a href="https://fwp.mt.gov/buyandapply/vehiclekilledsalvagepermit">salvage permit</a> within 24 hours.</p>
+  </section>
+
+  <section id="how">
+    <h2>How we know this</h2>
+    <h3>Where the numbers come from</h3>
+    <p>When Montana Department of Transportation crews remove a dead deer from a state highway, they record the road, the mile marker, the date and the species. This map uses those records from <b>2016 to 2025</b>, about <span data-num="deer_k">51,000</span> deer. 2017 is left out because many of that year's spring and summer pickups were never entered.</p>
+    <h3>What "risk for each mile you drive" means</h3>
+    <p>The number of deer picked up, divided by how many miles all vehicles drove on that stretch. Traffic comes from MDT's traffic counts, adjusted for how traffic rises and falls through the year.</p>
+    <p>Each stretch's number also counts deer found nearby, fading out over a couple of miles. That way one unlucky deer doesn't turn a quiet road red.</p>
+    <h3>What this map can't tell you</h3>
+    <ul>
+      <li><b>These are deer picked up, not crashes.</b> Some deer are hit and never found. Some carcasses aren't from crashes.</li>
+      <li><b>Only state highways are covered.</b> City streets and county roads aren't in the records, so a road with no color isn't necessarily safe.</li>
+      <li><b>Some areas record more carefully than others.</b> In some maintenance areas crews pick up 6 deer for every crash report; in others, fewer than 1 for every 10.</li>
+      <li><b>Hot spots move.</b> About half of the worst stretches in one period are still among the worst in the next. Read the colors as "among the worst," not as an exact ranking.</li>
+      <li><b>Seasonal groups were checked against chance.</b> Each stretch's monthly pattern was compared with what random timing would produce, and only the ones that clearly beat it are colored.</li>
+    </ul>
+    <p>This is a personal graduate research project by Ben Oliver. It has not been peer reviewed.</p>
+  </section>
+</div>
+</main>
+
+<footer><div>
+  <p>Ben Oliver · Updated December 2026 · Data: Montana Department of Transportation (carcass pickups, traffic counts, speed limits), Montana Highway Patrol via the Stanford Open Policing Project, U.S. Census Bureau (towns). Basemap © OpenStreetMap contributors, OpenFreeMap.</p>
+  <p>For researchers and reporters: <a href="https://benolivr.github.io/projects.html">full report and methods</a>.</p>
+  <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver. Map software: MapLibre GL (BSD-3-Clause), PMTiles (BSD-3-Clause).</p>
+</div></footer>
+
+<script>
+// ---------- what each map means: codes come from build_web.py ----------
+const TIER = ["#a7a7a7", "#2d70b7", "#38c266", "#e2dc38", "#ff5e12", "#af0000"];  // turbo, as in the QGIS maps
+const WORST = ["Lower half in Montana", "Worse than half", "Among the worst 25%", "Among the worst 10%", "Among the worst 1%"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// figure and ground: the lower classes are drawn thin and see-through so the worst stretches stand out
+const TIER_OP = [0.45, 0.5, 0.6, 1, 1, 1];
+const MODES = {
+  cc: { title: "Deer picked up per mile of road", colors: TIER, labels: WORST, op: TIER_OP,
+        none: "No deer recorded nearby" },
+  rc: { title: "Risk for each mile you drive", colors: TIER, labels: WORST, op: TIER_OP,
+        none: "No deer recorded, or too little traffic to say" },
+  sh: { title: "Once traffic is counted, this stretch ranks…",
+        colors: ["#a7a7a7", "#2d70b7", "#8db4dc", "#d4d4d4", "#ff9a6b", "#af0000"],
+        labels: ["Much lower", "Lower", "About the same", "Higher", "Much higher"], none: "Too few deer or cars to compare",
+        width: [0.6, 3.5, 2, 1, 2, 3.5], op: [0.45, 1, 0.7, 0.5, 0.7, 1] },
+  mo: { title: "Risk for each mile you drive in ", colors: TIER, labels: WORST, op: TIER_OP,
+        none: "No deer that month, or too little traffic" },
+  pt: { title: "Roads with their own season", colors: ["#c4c4c4", "#2166ac", "#e08214", "#7b3294"], op: [0.45, 1, 1, 1],
+        labels: ["Stays bad all winter", "Sharp spike in November", "Usual fall peak, much stronger"],
+        none: "Follows the statewide pattern, or too few deer to tell" },
+  sp: { title: "Which deer are hit here", colors: ["#c4c4c4", "#1b7837", "#7fbf7b", "#9c9c9c", "#af8dc3", "#762a83"],
+        labels: ["Mostly white-tailed deer", "More whitetails than usual", "Typical mix (1 in 4 mule deer)",
+                 "More mule deer than usual", "Mostly mule deer"], none: "Too few deer to tell",
+        width: [0.6, 3, 2, 1, 2, 3], op: [0.45, 1, 0.7, 0.5, 0.7, 1] },
+};
+const PHONE = matchMedia("(max-width: 899px)").matches;
+// room for the search bar and buttons, and on phones for the legend along the bottom
+const PAD = () => ({ top: 120, left: 24, right: 24, bottom: PHONE ? (document.querySelector("#legend")?.offsetHeight || 120) + 16 : 24 });
+const SHORT = { cc: ["Lower half", "Upper half", "Worst 25%", "Worst 10%", "Worst 1%"],
+  sh: ["Much lower", "Lower", "Same", "Higher", "Much higher"], pt: ["All winter", "November spike", "Stronger fall"],
+  sp: ["Mostly whitetail", "More whitetail", "Typical", "More mule deer", "Mostly mule deer"] };
+SHORT.rc = SHORT.mo = SHORT.cc;
+const SHIELD_GAP = 48;  // px of clear space around each road shield; raise for fewer shields
+const TIER_W = [0.5, 0.9, 1.2, 2.2, 3, 4.5];
+const VIEWS = {
+  state: { bounds: [[-116.1, 44.3], [-104.0, 49.05]] },
+  flathead: { center: [-114.24, 48.03], zoom: 10.2 },
+  kalispell: { center: [-114.25, 48.22], zoom: 9.6 },
+  sunriver: { center: [-111.95, 47.53], zoom: 9.8 },
+};
+
+let mode = "cc", month = 10, data = null, selected = null, keyOpen = false;
+const $ = s => document.querySelector(s);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- numbers and charts, filled from data.json ----------
+fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  data = d; const n = d.numbers, pm = n.pattern_miles;
+  const fill = { deer_per_day: Math.round(n.deer_per_day), deer_k: (Math.round(n.deer / 1000) * 1000).toLocaleString(),
+    top1_pct: `1 in ${Math.floor(1 / n.top1_share)}`  /* 17.8% -> "nearly 1 in 5" */, pattern_total: Math.round((pm["Winter-heavy"] + pm["November spike"] + pm["Statewide shape"]) / 10) * 10,
+    pm_winter: pm["Winter-heavy"], pm_nov: pm["November spike"], pm_state: pm["Statewide shape"],
+    sp_shared: Math.round(n.species_top1_miles.shared), stops_top1: n.stops_per_mvmt.top1, stops_all: n.stops_per_mvmt.all };
+  document.querySelectorAll("[data-num]").forEach(e => e.textContent = fill[e.dataset.num]);
+  monthChart(n.state_month); speciesChart(n.species_month); speedChart(n.speed_ratio);
+  worstList(); 
+}).catch(() => { $("#data-error").hidden = false; });
+
+function monthChart(v) {
+  const W = 360, H = 170, b = W / 12, y = x => H - 24 - x / 2.5 * (H - 40);
+  const bars = v.map((x, i) => `<rect x="${i * b + 3}" y="${y(x)}" width="${b - 6}" height="${y(0) - y(x)}" fill="${i === 10 ? "#af0000" : "#8a8580"}"/>
+    <text x="${i * b + b / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5e5650">${MONTHS[i].slice(0, 3)}</text>`).join("");
+  $("#chart-month").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Risk by month compared with the yearly average: ${v.map((x, i) => `${MONTHS[i]} ${x} times`).join(", ")}">
+    ${bars}<line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#1f1a17" stroke-dasharray="4 3"/>
+    <text x="${10 * b + b / 2}" y="${y(v[10]) - 10}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1a17">${v[10].toFixed(1)}×</text></svg>`;
+}
+function speciesChart(s) {
+  const W = 360, H = 150, x = i => 12 + i * (W - 24) / 11, y = v => H - 22 - v / 2.2 * (H - 36);
+  const line = (v, c) => `<polyline fill="none" stroke="${c}" stroke-width="3" points="${v.map((p, i) => `${x(i)},${y(p)}`).join(" ")}"/>`;
+  $("#chart-species").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mule deer peak at ${s.mule[10]} times average in November; white-tailed deer at ${s.whitetail[10]} in November and ${s.whitetail[0]} in January.">
+    <line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#8a8580" stroke-dasharray="4 3"/>
+    ${line(s.whitetail, "#1b7837")}${line(s.mule, "#762a83")}
+    ${MONTHS.map((m, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#5e5650">${m.slice(0, 3)}</text>`).join("")}
+    <text x="${x(10)}" y="${y(s.mule[10]) - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#762a83">Mule deer</text>
+    <text x="${x(1)}" y="${y(s.whitetail[0]) - 10}" font-size="12" font-weight="700" fill="#1b7837">Whitetail</text></svg>`;
+}
+function speedChart(r) {
+  const max = 1.4;
+  $("#chart-speed").innerHTML = Object.entries(r).map(([band, [v]]) => `<div class="bar ${band === "65-70" ? "base" : ""}" aria-hidden="true">
+    <span>${band.replace("-", "–")} mph</span><i style="width:${v / max * 100}%"></i><span>${band === "65-70" ? "1× (base)" : v.toFixed(2) + "×"}${band === "75-80" ? "?" : ""}</span></div>`).join("")
+    + `<p class="note" aria-hidden="true">Deer per mile driven, compared with 65–70 mph roads of the same type and traffic. "?" = too uncertain to call.</p>`;
+}
+
+// ---------- the worst stretches, as a list anyone can use (keyboard, screen reader, no map) ----------
+const roadName = r => /^C\d/.test(r) ? "State highway" : r.replaceAll("/", " / ");
+function worstList() {
+  const best = new Map();  // one row per road and town: its worst mile
+  for (const [sid, st] of Object.entries(data.stretches)) {
+    const key = st[0] + "|" + (st[2] || st[1]);
+    if (!best.has(key) || st[3] > data.stretches[best.get(key)][3]) best.set(key, sid);
+  }
+  const top = [...best.values()].sort((a, b) => data.stretches[b][3] - data.stretches[a][3]).slice(0, 15);
+  $("#worst-rows").innerHTML = top.map(sid => {
+    const [route, county, near, n, , , , , rc] = data.stretches[sid];
+    return `<tr data-sid="${sid}"><td><b>${roadName(route)}</b><br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
+      <td><span class="dot" style="background:${TIER[rc]}"></span>${rc ? WORST[rc - 1] : "Too little traffic to rank"}</td>
+      <td><button class="linkbtn">Map →<span class="sr-only">: ${roadName(route)} ${near ? `near ${near}` : ""}</span></button></td></tr>`;
+  }).join("");
+  // the whole row opens the map; the button is there for keyboards and screen readers (its click bubbles up)
+  $("#worst-rows").querySelectorAll("tr").forEach(r => r.onclick = () => window.showStretch?.(r.dataset.sid));
+}
+</script>
+<script>
+// ---------- map ----------
+// If the map can't start (no WebGL, a blocked script, the basemap server down), show the static map instead.
+let map, ready = false;
+const showFallback = () => { if (!ready) $("#fallback").hidden = false; };
+setTimeout(showFallback, 20000);
+try {
+const protocol = new pmtiles.Protocol();
+maplibregl.addProtocol("pmtiles", protocol.tile);
+map = new maplibregl.Map({
+  container: "map", style: "https://tiles.openfreemap.org/styles/liberty",
+  bounds: VIEWS.state.bounds, fitBoundsOptions: { padding: PAD() }, maxZoom: 15, minZoom: 4,
+  cooperativeGestures: matchMedia("(pointer: coarse)").matches,  // one finger scrolls the page, two move the map
+  attributionControl: { compact: true },
+});
+} catch (err) { showFallback(); throw err; }  // stops the map script only; the story, charts and list still work
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-left");
+
+function value() {  // the class (0-5) each line is drawn by, for the current map
+  if (mode === "mo") return ["to-number", ["slice", ["get", "mo"], month, month + 1]];
+  return ["get", mode];
+}
+function paint() {
+  const m = MODES[mode], v = value();
+  const color = ["match", v, ...m.colors.flatMap((c, i) => i ? [i, c] : []), m.colors[0]];
+  let w = (m.width || TIER_W);
+  w = ["match", v, ...w.flatMap((x, i) => i ? [i, x] : []), w[0]];
+  if (mode === "pt") w = ["case", [">", v, 0], ["interpolate", ["linear"], ["get", "sw"], 1.5, 2, 4, 5], 0.6];
+  const width = k => ["interpolate", ["linear"], ["zoom"], 5, ["*", w, 0.8 * k], 9, ["*", w, 1.4 * k], 13, ["*", w, 2.6 * k]];
+  const sortKey = mode === "sh" || mode === "sp" ? ["abs", ["-", v, 3]] : v;
+  const opacity = ["match", v, ...m.op.flatMap((o, i) => i ? [i, o] : []), m.op[0]];
+  const strong = ["match", v, ...m.op.flatMap((o, i) => i && o === 1 ? [i, 1] : []), 0];  // gets a dark outline
+  for (const l of ["str", "lix"]) {
+    map.setPaintProperty(`d-${l}`, "line-color", color);
+    map.setPaintProperty(`d-${l}`, "line-width", width(1));
+    map.setPaintProperty(`d-${l}`, "line-opacity", opacity);
+    map.setLayoutProperty(`d-${l}`, "line-sort-key", sortKey);
+    // dark outline so every color, yellow included, stands out from a light map
+    map.setPaintProperty(`c-${l}`, "line-gap-width", width(1));
+    map.setPaintProperty(`c-${l}`, "line-width",
+      ["interpolate", ["linear"], ["zoom"], 5, ["*", strong, 0.6], 12, ["*", strong, 1.2]]);
+    map.setLayoutProperty(`c-${l}`, "line-sort-key", sortKey);
+  }
+}
+
+map.on("load", () => {
+  ready = true; $("#fallback").hidden = true;
+  // quiet the basemap: no 3D buildings, and plain white highways so their colors can't be read as data
+  if (map.getLayer("building-3d")) map.removeLayer("building-3d");
+  for (const l of map.getStyle().layers) {
+    if (/^(road|bridge|tunnel)_(motorway|trunk_primary|secondary_tertiary|motorway_link|link)$/.test(l.id))
+      map.setPaintProperty(l.id, "line-color", "#ffffff");
+    if (/^(road|bridge|tunnel)_.*casing$/.test(l.id)) map.setPaintProperty(l.id, "line-color", "#c9c9c9");
+  }
+  const firstLabel = map.getStyle().layers.find(l => l.type === "symbol").id;
+  // state borders: solid and visible at every zoom (the style draws them faint and dashed, like counties)
+  map.addLayer({ id: "state-border", type: "line", source: "openmaptiles", "source-layer": "boundary",
+    filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
+    layout: { "line-join": "round" },
+    paint: { "line-color": "#6b6560", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.2, 8, 2, 12, 3] } }, firstLabel);
+  // the style's own shields only appear up close; ours (below) cover every state highway at every zoom
+  for (const id of ["highway-shield-us-interstate", "road_shield_us"]) if (map.getLayer(id)) map.removeLayer(id);
+  map.addSource("deer", { type: "vector", url: "pmtiles://" + new URL("deer.pmtiles", location.href).href });
+  for (const [l, min, max] of [["str", 4, 9], ["lix", 9, 24]]) {
+    const base = { source: "deer", "source-layer": l, minzoom: min, maxzoom: max, type: "line",
+                   layout: { "line-cap": "round", "line-join": "round" } };
+    map.addLayer({ ...base, id: `c-${l}`, paint: { "line-color": "#1f1a17", "line-opacity": 0.75 } }, firstLabel);
+    map.addLayer({ ...base, id: `d-${l}` }, firstLabel);
+    map.addLayer({ ...base, id: `s-${l}`, filter: ["==", ["get", "sid"], -1],
+                   paint: { "line-color": "#1f1a17", "line-width": 9, "line-opacity": 0.45 } }, `c-${l}`);
+  }
+  // road shields; interstates win when two would overlap
+  map.addLayer({ id: "shields", type: "symbol", source: "deer", "source-layer": "rt", minzoom: 4,
+    // statewide: interstates and US routes; from zoom 7 add MT routes; from zoom 9 secondary (S-) routes.
+    // The wide padding keeps shields far apart on screen at every zoom, so the map never fills up with them.
+    filter: ["step", ["zoom"], ["all", ["==", ["get", "major"], 1], ["in", ["get", "net"], ["literal", ["I", "US"]]]],
+             7, ["all", ["==", ["get", "major"], 1], ["!=", ["get", "net"], "S"]], 9, true],
+    layout: { "symbol-sort-key": ["match", ["get", "net"], "I", 0, "US", 1, "MT", 2, 3], "icon-padding": SHIELD_GAP,
+      "icon-image": ["concat", ["match", ["get", "net"], "I", "us-interstate_", "US", "us-highway_", "MT", "us-state_", "road_"],
+                     ["to-string", ["length", ["get", "ref"]]]],
+      "icon-rotation-alignment": "viewport", "text-rotation-alignment": "viewport",
+      "text-field": ["get", "ref"], "text-font": ["Noto Sans Regular"], "text-size": 10 } }, firstLabel);
+  setMode(mode);
+});
+
+// ---------- switching maps ----------
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".chip[data-mode]").forEach(c => c.setAttribute("aria-pressed", c.dataset.mode === m));
+  const sec = document.querySelector(`.menu [data-mode="${m}"]`);  // a map from the "More maps" menu
+  $("#more-label").textContent = sec ? sec.textContent : "More maps";
+  $("#more-label").classList.toggle("on", !!sec);
+  $("#more").open = false;
+  if (map.getLayer("d-str")) paint();
+  legend();
+}
+document.querySelectorAll(".chip[data-mode]").forEach(c => c.onclick = () => setMode(c.dataset.mode));
+document.addEventListener("click", e => { if (!$("#more").contains(e.target)) $("#more").open = false; });
+$("#more").onkeydown = e => { if (e.key === "Escape") { $("#more").open = false; $("#more-label").focus(); } };
+
+function legend() {
+  const m = MODES[mode], el = $("#legend");
+  const bar = m.labels.map((t, i) => `<div class="seg"><i style="background:${m.colors[i + 1]};opacity:${m.op[i + 1]}"></i>
+    <span>${SHORT[mode][i]}</span></div>`).join("");
+  const sw = (c, i) => `<span class="sw" style="background:${c};opacity:${m.op[i]};height:${Math.max(3, (m.width || TIER_W)[i] * 2)}px"></span>`;
+  const rows = m.labels.map((t, i) => `<li>${sw(m.colors[i + 1], i + 1)}${t}</li>`).reverse().join("");
+  el.innerHTML = `<h3>${m.title}${mode === "mo" ? MONTHS[month] : ""}</h3>
+    <div class="ramp">${bar}</div>
+    ${mode === "mo" ? `<div class="month"><label for="mon" class="sr-only">Month</label>
+      <input id="mon" type="range" min="0" max="11" step="1" value="${month}" aria-valuetext="${MONTHS[month]}"></div>` : ""}
+    <details class="morekey"${keyOpen ? " open" : ""}><summary>What the colors mean</summary>
+      <ul class="key">${rows}<li>${sw(m.colors[0], 0)}${m.none}</li></ul>
+      <p class="hint">Roads with no color are city or county roads, which weren't studied.</p></details>
+    <p class="hint">Tap any colored road for details.</p>`;
+  el.querySelector("details").ontoggle = e => { keyOpen = e.target.open; };
+  const r = $("#mon");
+  if (r) r.oninput = () => { month = +r.value; paint(); legend(); $("#mon").focus(); };
+}
+
+// ---------- tapping a stretch ----------
+map.on("click", e => {
+  if (!map.getLayer("d-str")) return;  // deer layers not added yet
+  takeOver();
+  const p = e.point, f = map.queryRenderedFeatures([[p.x - 10, p.y - 10], [p.x + 10, p.y + 10]], { layers: ["d-str", "d-lix"] });
+  if (!f.length || !data) return closeDetails();
+  const best = f.sort((a, b) => b.properties[mode === "mo" ? "rc" : mode] - a.properties[mode === "mo" ? "rc" : mode])[0];
+  showDetails(best.properties.sid);
+});
+map.on("mousemove", e => {
+  if (!map.getLayer("d-str")) return;
+  map.getCanvas().style.cursor = map.queryRenderedFeatures(e.point, { layers: ["d-str", "d-lix"] }).length ? "pointer" : "";
+});
+
+function showDetails(sid) {
+  const s = data?.stretches[sid];
+  if (!s) return;
+  const [route, county, near, n, months, mule, speed, cc, rc, pt] = s;
+  selected = sid;
+  for (const l of ["str", "lix"]) map.setFilter(`s-${l}`, ["==", ["get", "sid"], +sid]);
+  const peak = months.indexOf(Math.max(...months));
+  const place = [near ? `near ${near}` : "", county ? `${county} County` : ""].filter(Boolean).join(", ");
+  const rank = (c, label) => `<div class="rank"><span class="sw" style="background:${TIER[c]}"></span>
+    <span>${label}: <b>${c ? WORST[c - 1] : "too few deer or cars to rank"}</b></span></div>`;
+  const species = mule == null ? "" : mule >= 50 ? `mostly mule deer (${mule}%)` : `mostly white-tailed deer (${100 - mule}%)`;
+  const season = ["", "stays bad all winter", "has a sharp spike in November", "has a much stronger fall peak than usual"][pt];
+  $("#details").innerHTML = `<button class="close" aria-label="Close details">×</button>
+    <h3>${roadName(route)}</h3><div class="note" style="margin:0">${place}</div>
+    <p class="big">${n.toLocaleString()} deer picked up on this mile</p>
+    <div class="note" style="margin:0">2016–2025, not counting 2017</div>
+    ${rank(cc, "Deer per mile of road")}${rank(rc, "Risk for each mile you drive")}
+    ${n ? spark(months, peak) : ""}
+    <p class="facts">${n ? `Most were picked up in <b>${MONTHS[peak]}</b>. ` : ""}${species ? `They were ${species}. ` : ""}${season ? `This stretch ${season}. ` : ""}Speed limit ${speed} mph.</p>`;
+  $("#legend").hidden = true; $("#details").hidden = false;
+  $("#details .close").onclick = closeDetails;
+}
+function closeDetails() {
+  selected = null;
+  for (const l of ["str", "lix"]) if (map.getLayer(`s-${l}`)) map.setFilter(`s-${l}`, ["==", ["get", "sid"], -1]);
+  $("#details").hidden = true; $("#legend").hidden = false;
+}
+function spark(months, peak) {  // 12 little bars, the worst month darkest
+  const max = Math.max(...months), W = 288, H = 72, bw = W / 12;
+  const bars = months.map((v, i) => {
+    const h = max ? Math.max(1, (v / max) * (H - 18)) : 0;
+    return `<rect x="${i * bw + 2}" y="${H - 16 - h}" width="${bw - 4}" height="${h}" fill="${i === peak ? "#1f1a17" : "#a39d97"}"/>
+            <text x="${i * bw + bw / 2}" y="${H - 3}" text-anchor="middle" font-size="11" fill="#5e5650">${MONTHS[i][0]}</text>`;
+  }).join("");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Deer picked up by month: ${months.map((v, i) => `${MONTHS[i]} ${v}`).join(", ")}">${bars}</svg>`;
+}
+
+// ---------- search ----------
+const q = $("#q"), results = $("#results");
+q.oninput = () => {
+  const t = q.value.trim().toLowerCase();
+  if (!t || !data) return (results.innerHTML = "");
+  const num = t.match(/\d+/)?.[0];
+  const roads = data.search.roads.filter(r => num ? r.n.match(/\d+/)?.[0] === num : r.n.toLowerCase().includes(t));
+  const towns = num ? [] : data.search.towns.filter(r => r.n.toLowerCase().startsWith(t))
+    .concat(data.search.towns.filter(r => !r.n.toLowerCase().startsWith(t) && r.n.toLowerCase().includes(t)));
+  const hits = [...towns.map(x => ({ ...x, k: "Town" })), ...roads.map(x => ({ ...x, k: "Highway" }))].slice(0, 6);
+  results.innerHTML = hits.length
+    ? hits.map((h, i) => `<li><button data-i="${i}">${h.n} <small>${h.k}</small></button></li>`).join("")
+    : `<li><p>No Montana town or state highway by that name. Try a town, like Missoula, or a number, like 93.</p></li>`;
+  results.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const h = hits[+b.dataset.i];
+    takeOver();
+    if (h.c) {  // a town: fly there and open the card of the nearest state highway mile
+      map.flyTo({ center: h.c, zoom: 11, essential: true, padding: cardRoom() });
+      const sid = nearestStretch(h.c);
+      if (sid) showDetails(sid);
+    } else map.fitBounds(h.b, { padding: 48 });
+    q.value = h.n; results.innerHTML = "";
+  });
+};
+q.onkeydown = e => { if (e.key === "Enter") results.querySelector("button")?.click(); if (e.key === "Escape") results.innerHTML = ""; };
+$("#find").onclick = e => {
+  e.preventDefault();
+  $(".mapwrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  setTimeout(() => q.focus({ preventScroll: true }), reduceMotion ? 0 : 500);
+};
+
+function nearestStretch([lon, lat], maxDeg = 0.15) {  // ~10 miles
+  let best = null, bd = maxDeg * maxDeg, k = Math.cos(lat * Math.PI / 180);
+  for (const [sid, s] of Object.entries(data.stretches)) {
+    const d = ((s[10] - lon) * k) ** 2 + (s[11] - lat) ** 2;
+    if (d < bd) { bd = d; best = sid; }
+  }
+  return best;
+}
+// on phones the card covers the bottom half of the map, so aim the road at the open space above it
+const cardRoom = () => PHONE ? { top: 110, bottom: $("#map").clientHeight * 0.5, left: 0, right: 0 } : undefined;
+function showStretch(sid) {  // from the worst-stretches list
+  const s = data?.stretches[sid];
+  if (!ready || !s) return;
+  takeOver();
+  $(".mapwrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  map.flyTo({ center: [s[10], s[11]], zoom: 11, duration: reduceMotion ? 0 : 1500, padding: cardRoom() });
+  showDetails(sid);
+  $("#details").focus({ preventScroll: true });
+}
+
+// ---------- the story drives the map as you scroll, until the reader takes over ----------
+let tookOver = false, lastStep = null;
+function takeOver() { tookOver = true; $("#resume").hidden = false; }
+map.on("movestart", e => { if (e.originalEvent) takeOver(); });  // a drag, pinch or scroll-zoom by the reader
+$("#resume").onclick = () => {
+  tookOver = false; $("#resume").hidden = true; closeDetails();
+  map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+  if (lastStep) go(lastStep.dataset.view);
+};
+function go(view) {
+  const v = VIEWS[view], opt = { essential: false, duration: reduceMotion ? 0 : 1500 };
+  if (v.bounds) map.fitBounds(v.bounds, { ...opt, padding: PAD() });
+  else map.flyTo({ ...opt, center: v.center, zoom: v.zoom });
+}
+const steps = [...document.querySelectorAll(".step")];
+$("#dots").innerHTML = steps.map((st, i) => `<button aria-label="Step ${i + 1} of ${steps.length}: ${st.querySelector("h2").textContent}"><i></i></button>`).join("");
+const dots = [...$("#dots").children];
+dots.forEach((d, i) => d.onclick = () => steps[i].scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }));
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || e.target === lastStep) return;
+  lastStep = e.target;
+  dots.forEach((d, i) => d.toggleAttribute("aria-current", steps[i] === e.target));
+  const s = e.target.dataset;
+  if (s.mode === "mo") month = 10;
+  setMode(s.mode);  // the story always picks which map is shown...
+  if (!tookOver) { closeDetails(); go(s.view); }  // ...but only moves it while the reader isn't exploring
+}), { rootMargin: PHONE
+        ? "-74% 0px -22% 0px"     // phones: the map covers the top 66%, so trigger just below it
+        : "-45% 0px -45% 0px" });
+document.querySelectorAll(".step").forEach(s => io.observe(s));
+
+</script>
+</body>
+</html>

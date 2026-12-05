@@ -134,8 +134,8 @@ button, input { font: inherit; color: inherit; }
 /* ---------- story: steps on the left, map stays put on the right; on phones the map sits on top ---------- */
 .story { display: grid; grid-template-columns: minmax(320px, 30rem) 1fr; }
 .steps { padding: 0 var(--s4) 40vh; }
-.step { min-height: 65vh; display: flex; align-items: center; }
-.step:first-child { min-height: 60vh; }
+/* desktop: each card gets a full screen to itself, centered, so the next one never creeps in */
+.step { min-height: 100svh; display: flex; align-items: center; }
 .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: var(--s3); }
 .card h2 { font-size: var(--t-xl); margin-bottom: var(--s1); }
 .next { display: block; margin: var(--s2) 0 0 auto; min-height: 40px; padding: 3px var(--s2) 0; border: 1px solid var(--rule);
@@ -231,6 +231,8 @@ button, input { font: inherit; color: inherit; }
 .worst tbody tr { cursor: pointer; transition: background var(--ease); }
 .worst tbody tr:hover { background: var(--hover); }
 /* road names as small green signs */
+.shields { display: inline-flex; gap: 4px; margin-bottom: 2px; }
+.shield { display: inline-block; background-image: url(shields@2x.png); }
 .route { display: inline-block; background: var(--lubrecht); color: #fff; font-weight: 800; padding: 3px 8px 0; border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--lubrecht), inset 0 0 0 2px #fff; margin-bottom: 2px; }
 .linkbtn { min-height: 44px; border: 0; background: none; color: var(--link); font-weight: 800; cursor: pointer;
@@ -502,6 +504,8 @@ const SHORT = { cc: ["Lower half", "Upper half", "Worst 25%", "Worst 10%", "Wors
   sh: ["Much lower", "Lower", "Same", "Higher", "Much higher"], pt: ["All winter", "November spike", "Stronger fall"],
   sp: ["Mostly whitetail", "More whitetail", "Typical", "More mule deer", "Mostly mule deer"] };
 SHORT.rc = SHORT.mo = SHORT.cc;
+// names of the routes that have a real shield in shields.png (empty if it can't load: then every route gets the generic one)
+const shieldNames = fetch("shields.json").then(r => r.json()).then(Object.keys).catch(() => []);
 const SHIELD_GAP = 48;  // px of clear space around each road shield; raise for fewer shields
 const TIER_W = [0.5, 0.9, 1.2, 2.2, 3, 4.5];
 const VIEWS = {
@@ -581,12 +585,20 @@ function worstList() {
   const top = [...best.values()].sort((a, b) => data.stretches[b][3] - data.stretches[a][3]).slice(0, 15);
   $("#worst-rows").innerHTML = top.map(sid => {
     const [route, county, near, n, , , , , rc] = data.stretches[sid];
-    return `<tr data-sid="${sid}"><td><span class="route">${roadName(route)}</span><br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
+    return `<tr data-sid="${sid}"><td><span class="route" data-route="${route}">${roadName(route)}</span><br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
       <td><span class="dot" style="background:${TIER[rc]}"></span>${rc ? WORST[rc - 1] : "Too little traffic to rank"}</td>
       <td><button class="linkbtn">Map →<span class="sr-only">: ${roadName(route)} ${near ? `near ${near}` : ""}</span></button></td></tr>`;
   }).join("");
   // the whole row opens the map; the button is there for keyboards and screen readers (its click bubbles up)
   $("#worst-rows").querySelectorAll("tr").forEach(r => r.onclick = () => window.showStretch?.(r.dataset.sid));
+  // the same real shields the map uses, from shields@2x.png; a route with no shield keeps its text tag
+  fetch("shields@2x.json").then(r => r.json()).then(sheet => $("#worst-rows").querySelectorAll(".route").forEach(el => {
+    const icons = el.dataset.route.split("/").map(p => sheet[p]);
+    if (!icons.every(Boolean)) return;
+    const k = 28 / 44;  // shown 28px tall, from 44px-tall icons
+    el.outerHTML = `<span class="shields">${icons.map(i => `<span class="shield" style="width:${i.width * k}px;height:${i.height * k}px;
+      background-position:-${i.x * k}px -${i.y * k}px;background-size:${2048 * k}px auto"></span>`).join("")}<span class="sr-only">${el.textContent}</span></span>`;
+  })).catch(() => {});
 }
 </script>
 <script>
@@ -679,17 +691,23 @@ map.on("style.load", () => {
     map.addLayer({ ...base, id: `s-${l}`, filter: ["==", ["get", "sid"], -1],
                    paint: { "line-color": dark ? "#ffffff" : "#1f1a17", "line-width": 9, "line-opacity": dark ? 0.4 : 0.45 } }, `c-${l}`);
   }
-  // road shields; interstates win when two would overlap
+  // road shields: each route's real shield (shields.png, built by build_shields.py from Wikimedia Commons);
+  // the few with no shield there get the basemap's generic one with the number printed on it. Interstates win overlaps.
+  map.addSprite("sh", new URL("shields", location.href).href);
+  shieldNames.then(names => {
+  const key = ["concat", ["get", "net"], "-", ["get", "ref"]], has = ["in", key, ["literal", names]];
   map.addLayer({ id: "shields", type: "symbol", source: "deer", "source-layer": "rt", minzoom: 4,
     // statewide: interstates and US routes; from zoom 7 add MT routes; from zoom 9 secondary (S-) routes.
     // The wide padding keeps shields far apart on screen at every zoom, so the map never fills up with them.
     filter: ["step", ["zoom"], ["all", ["==", ["get", "major"], 1], ["in", ["get", "net"], ["literal", ["I", "US"]]]],
              7, ["all", ["==", ["get", "major"], 1], ["!=", ["get", "net"], "S"]], 9, true],
     layout: { "symbol-sort-key": ["match", ["get", "net"], "I", 0, "US", 1, "MT", 2, 3], "icon-padding": SHIELD_GAP,
-      "icon-image": ["concat", ["match", ["get", "net"], "I", "us-interstate_", "US", "us-highway_", "MT", "us-state_", "road_"],
-                     ["to-string", ["length", ["get", "ref"]]]],
+      "icon-image": ["case", has, ["concat", "sh:", key],
+        ["concat", ["match", ["get", "net"], "I", "us-interstate_", "US", "us-highway_", "MT", "us-state_", "road_"],
+                   ["to-string", ["length", ["get", "ref"]]]]],
       "icon-rotation-alignment": "viewport", "text-rotation-alignment": "viewport",
-      "text-field": ["get", "ref"], "text-font": ["Noto Sans Regular"], "text-size": 10 } }, firstLabel);
+      "text-field": ["case", has, "", ["get", "ref"]], "text-font": ["Noto Sans Regular"], "text-size": 10 } }, firstLabel);
+  });
   setMode(mode);
   if (selected) for (const l of ["str", "lix"]) map.setFilter(`s-${l}`, ["==", ["get", "sid"], +selected]);  // keep the picked road picked
 });
@@ -819,7 +837,8 @@ function nearestStretch([lon, lat], maxDeg = 0.15) {  // ~10 miles
   return best;
 }
 // on phones the card covers the bottom half of the map, so aim the road at the open space above it
-const cardRoom = () => PHONE ? { top: 110, bottom: $("#map").clientHeight * 0.5, left: 0, right: 0 } : undefined;
+// (always an object: MapLibre 5's flyTo throws on padding: undefined)
+const cardRoom = () => PHONE ? { top: 110, bottom: $("#map").clientHeight * 0.5, left: 0, right: 0 } : { top: 0, bottom: 0, left: 0, right: 0 };
 function showStretch(sid) {  // from the worst-stretches list
   const s = data?.stretches[sid];
   if (!ready || !s) return;

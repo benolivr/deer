@@ -286,6 +286,8 @@ footer p + p { margin-top: var(--s1); }
   .month input { height: 40px; }
   .maplibregl-ctrl-bottom-left { display: none; }  /* pinch to zoom on phones */
   #details { max-height: 50%; }  /* keep the selected road visible above the card */
+  /* phones: the progress posts stand in a row under the map buttons, like mile markers along the road */
+  .top .dots { position: static; transform: none; grid-auto-flow: column; justify-content: start; align-items: end; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* #capture: only the map, full screen, for the build to screenshot as the header picture (hero.webp) */
@@ -866,6 +868,7 @@ function go(view) {
 const steps = [...document.querySelectorAll(".step")];
 $("#dots").innerHTML = steps.map((st, i) => `<button aria-label="Step ${i + 1} of ${steps.length}: ${st.querySelector("h2").textContent}"><i></i></button>`).join("");
 const dots = [...$("#dots").children];
+if (PHONE) $(".top").append($("#dots"));  // phones: in the stack under the map buttons, so it can't overlap them
 const goTo = el => el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
 dots.forEach((d, i) => d.onclick = () => goTo(steps[i]));
 steps.forEach((st, i) => {  // a button on every card, for readers who'd rather tap than scroll

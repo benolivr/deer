@@ -4,6 +4,8 @@ Interactive map of deer picked up along Montana's state highways, 2016–2025 (2
 
 The data files (`deer.pmtiles`, `data.json`) are built by `build_web.py` in the graduate project from Montana Department of Transportation carcass records, traffic counts and speed limits; Montana Highway Patrol stops (Stanford Open Policing Project); and U.S. Census places. A personal graduate research project by Ben Oliver; not peer reviewed.
 
+Methods, validation checks and the frozen 2026 forecast: https://benoliver.dev/deer/methods/ (`methods/`).
+
 ## Run locally
 
 The map tiles load in pieces (HTTP range requests), so serve the folder rather than opening `index.html` as a file:

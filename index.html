@@ -191,6 +191,8 @@ button, input { font: inherit; color: inherit; }
 .key li { display: flex; align-items: center; gap: var(--s1); }
 .sw { flex: none; width: 32px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 .hint { margin-top: var(--s1); color: var(--muted); }
+/* the tap hint shares the "What the colors mean" line (floated right of it) instead of taking a line of its own */
+.hint.tap { float: right; margin: 4px 0 0 var(--s1); line-height: 32px; }
 .month { margin-top: var(--s1); }
 .month label { font-weight: 600; display: block; }
 .month input { width: 100%; height: 48px; accent-color: var(--ink); }
@@ -200,6 +202,7 @@ button, input { font: inherit; color: inherit; }
 .big { font-size: var(--t-lg); font-weight: 800; line-height: 1.3; margin: 4px 0 var(--s1); }
 .rank { display: flex; gap: var(--s1); align-items: baseline; margin-top: 4px; }
 .rank .sw { height: 12px; width: 12px; border-radius: 6px; transform: translateY(1px); }
+.rank .note { display: block; margin: 2px 0 0; }
 .facts { margin-top: var(--s1); color: var(--muted); }
 .spark { display: block; width: 100%; height: 72px; margin-top: var(--s1); }
 .maplibregl-ctrl-attrib { font-family: var(--sign); }
@@ -336,6 +339,7 @@ footer p + p { margin-top: var(--s1); }
       <h2>Where the most deer are hit</h2>
       <p>Each line is a stretch of state highway, colored by how many dead deer crews picked up along it. <b>Red stretches are among the worst 1% in Montana.</b></p>
       <p>The problem is concentrated: nearly <b><span data-num="top1_pct">1 in 5</span></b> of all the deer picked up came from just 1% of highway miles.</p>
+      <p>That isn't hindsight. A map drawn from 2016–2021 alone picked the 1% of miles that went on to account for <b>1 in 6</b> deer picked up in 2022–2025.</p>
     </div></div>
 
     <div class="step" data-mode="cc" data-view="flathead"><div class="card">
@@ -362,9 +366,22 @@ footer p + p { margin-top: var(--s1); }
       <p>MT-21 west of Simms sees only a handful of deer a year, but it carries so little traffic that each trip there is also among the worst 1%.</p>
     </div></div>
 
+    <div class="step" data-mode="cc" data-view="billings"><div class="card">
+      <h2>More people doesn't mean more deer hit</h2>
+      <p>Billings is Montana's biggest city, yet the highways around it are among the quietest for deer. Police reports of crashes with animals agree: about <b>a third</b> of the statewide rate.</p>
+      <p>Across rural highways, how many people live nearby is only <b>weakly</b> tied to the risk. Where deer live predicts it about twice as well.</p>
+    </div></div>
+
+    <div class="step" data-mode="cc" data-view="kalispell"><div class="card">
+      <h2>Where homes and deer share the valley</h2>
+      <p>The worst places are rural river valleys, like the Flathead, where homes and whitetails share the same ground. Inside towns, the risk for each mile you drive is about <b>a quarter</b> of the rural rate.</p>
+      <p>Crews around Kalispell also record deer carefully, which makes it look even redder. Near Great Falls they record fewer, so it looks quieter than it is.</p>
+    </div></div>
+
     <div class="step" data-mode="mo" data-view="state"><div class="card">
       <h2>When is it worst?</h2>
-      <p><b>November</b>, when deer are in their breeding season (the rut). The risk for each mile you drive is nearly <b>twice the yearly average</b>. Summer is the calmest, at about two-thirds of average.</p>
+      <p><b>November</b>, when deer are in their breeding season (the rut). The risk for each mile you drive is nearly <b>twice the yearly average</b>. Police crash reports, a separate record, peak in November too.</p>
+      <p>In the pickup records, summer is the calmest, at about two-thirds of average. Crash reports put the lull in late winter and spring instead. Some deer found in March and April may have been hit weeks earlier and found when the snow melted.</p>
       <p>Use the month slider on the map to watch it change.</p>
       <figure class="chart" id="chart-month" aria-describedby="chart-month-cap"></figure>
       <p class="note" id="chart-month-cap">Risk for each mile driven, statewide, compared with the yearly average (dashed line). 2017 is left out (see "How we know this").</p>
@@ -378,7 +395,7 @@ footer p + p { margin-top: var(--s1); }
         <li><b>A sharp spike in November</b> (<span data-num="pm_nov">141</span> miles)</li>
         <li><b>The usual fall peak, but much stronger</b> (<span data-num="pm_state">320</span> miles)</li>
       </ul>
-      <p>Only stretches whose pattern is too strong to be chance are colored. The same three groups show up when the years are split in half.</p>
+      <p>Only stretches whose pattern is too strong to be chance are colored. Checked on 2016–2021 and 2022–2025 separately, about two-thirds of the winter and November stretches show the same pattern both times. The "much stronger" group is less steady: about half.</p>
     </div></div>
 
     <div class="step" data-mode="sp" data-view="state"><div class="card">
@@ -459,9 +476,19 @@ footer p + p { margin-top: var(--s1); }
       <li><b>These are deer picked up, not crashes.</b> Some deer are hit and never found. Some carcasses aren't from crashes.</li>
       <li><b>Only state highways are covered.</b> City streets and county roads aren't in the records, so a road with no color isn't necessarily safe.</li>
       <li><b>Some areas record more carefully than others.</b> In some maintenance areas crews pick up 6 deer for every crash report; in others, fewer than 1 for every 10.</li>
-      <li><b>Hot spots move.</b> About half of the worst stretches in one period are still among the worst in the next. Read the colors as "among the worst," not as an exact ranking.</li>
-      <li><b>Seasonal groups were checked against chance.</b> Each stretch's monthly pattern was compared with what random timing would produce, and only the ones that clearly beat it are colored.</li>
+      <li><b>Hot spots move.</b> About half of the worst 1% in one period are still in the worst 1% in the next, though nearly all stay in the worst 10%. Tap a stretch to see whether it held in both periods.</li>
+      <li><b>Recording care differs by place and year.</b> In about 1 in 5 maintenance areas, deer pickups jumped or fell sharply in one year while police crash reports didn't. Kalispell's careful recording makes it look redder than crash reports alone would; Great Falls looks quieter than it is.</li>
+      <li><b>Winter may be overstated.</b> Deer pickups stay high through March, but police crash reports don't. Deer hidden by snow and found later are one likely reason.</li>
     </ul>
+    <h3>How we checked it</h3>
+    <ul>
+      <li><b>Against what came next.</b> Every map was redrawn from 2016–2021 only and compared with what crews picked up in 2022–2025. The worst 1% of miles still accounted for 1 in 6 deer.</li>
+      <li><b>Against police crash reports.</b> A separate record, made by different people. They agree that November is the worst month.</li>
+      <li><b>Against errors in traffic counts.</b> Most roads are counted for two days every few years, and the gaps are estimated. Redrawing the map 200 times with realistic count errors left about 9 in 10 of the worst-1% miles in place.</li>
+      <li><b>Against chance.</b> Each stretch's monthly pattern was compared with what random timing would produce, and only the ones that clearly beat it are colored.</li>
+      <li><b>Against next year.</b> The list of worst stretches was frozen in December 2026, before any 2026 records came out, so anyone can check it when they do.</li>
+    </ul>
+    <p>The details, the numbers behind each check, and the frozen list are on the <a href="methods/">methods page</a>.</p>
     <p>This is a personal graduate research project by Ben Oliver. It has not been peer reviewed.</p>
   </section>
 </div>
@@ -469,7 +496,7 @@ footer p + p { margin-top: var(--s1); }
 
 <footer><div>
   <p>Ben Oliver · Updated December 2026 · Data: Montana Department of Transportation (carcass pickups, traffic counts, speed limits), Montana Highway Patrol via the Stanford Open Policing Project, U.S. Census Bureau (towns). Basemap © OpenStreetMap contributors, OpenFreeMap.</p>
-  <p>For researchers and reporters: <a href="https://benoliver.dev/projects.html">full report and methods</a>.</p>
+  <p>For researchers and reporters: <a href="methods/">methods and results</a>.</p>
   <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver. Map software: MapLibre GL (BSD-3-Clause), PMTiles (BSD-3-Clause). Fonts: Overpass, Overpass Mono, Source Serif 4 (SIL Open Font License).</p>
 </div></footer>
 
@@ -515,6 +542,7 @@ const VIEWS = {
   flathead: { center: [-114.24, 48.03], zoom: 10.2 },
   kalispell: { center: [-114.25, 48.22], zoom: 9.6 },
   sunriver: { center: [-111.95, 47.53], zoom: 9.8 },
+  billings: { center: [-108.55, 45.8], zoom: 9.4 },
 };
 
 let mode = "cc", month = 10, data = null, selected = null, keyOpen = false;
@@ -739,10 +767,10 @@ function legend() {
     <div class="ramp">${bar}</div>
     ${mode === "mo" ? `<div class="month"><label for="mon" class="sr-only">Month</label>
       <input id="mon" type="range" min="0" max="11" step="1" value="${month}" aria-valuetext="${MONTHS[month]}"></div>` : ""}
+    <p class="hint tap">Tap a road for details</p>
     <details class="morekey"${keyOpen ? " open" : ""}><summary>What the colors mean</summary>
       <ul class="key">${rows}<li>${sw(m.colors[0], 0)}${m.none}</li></ul>
-      <p class="hint">Roads with no color are city or county roads, which weren't studied.</p></details>
-    <p class="hint">Tap any colored road for details.</p>`;
+      <p class="hint">Roads with no color are city or county roads, which weren't studied.</p></details>`;
   el.querySelector("details").ontoggle = e => { keyOpen = e.target.open; };
   const r = $("#mon");
   if (r) r.oninput = () => { month = +r.value; paint(); legend(); $("#mon").focus(); };
@@ -765,20 +793,28 @@ map.on("mousemove", e => {
 function showDetails(sid) {
   const s = data?.stretches[sid];
   if (!s) return;
-  const [route, county, near, n, months, mule, speed, cc, rc, pt] = s;
+  const [route, county, near, n, months, mule, speed, cc, rc, pt, , , halves] = s;
   selected = sid;
   for (const l of ["str", "lix"]) map.setFilter(`s-${l}`, ["==", ["get", "sid"], +sid]);
   const peak = months.indexOf(Math.max(...months));
   const place = [near ? `near ${near}` : "", county ? `${county} County` : ""].filter(Boolean).join(", ");
-  const rank = (c, label) => `<div class="rank"><span class="sw" style="background:${TIER[c]}"></span>
-    <span>${label}: <b>${c ? WORST[c - 1] : "too few deer or cars to rank"}</b></span></div>`;
+  // was it the same in each half of the decade? (audit/backtest_web.py)
+  const SHORT = ["lower half", "worse than half", "worst 25%", "worst 10%", "worst 1%"];
+  const steady = (c, a, b) => {
+    if (!halves || c < 4) return "";
+    if (a >= c && b >= c) return `<span class="note">Same in 2016–2021 and in 2022–2025.</span>`;
+    const p = x => x ? SHORT[x - 1] : "not ranked";
+    return `<span class="note">Moves around: ${p(a)} in 2016–2021, ${p(b)} in 2022–2025.</span>`;
+  };
+  const rank = (c, label, a, b) => `<div class="rank"><span class="sw" style="background:${TIER[c]}"></span>
+    <span>${label}: <b>${c ? WORST[c - 1] : "too few deer or cars to rank"}</b> ${steady(c, a, b)}</span></div>`;
   const species = mule == null ? "" : mule >= 50 ? `mostly mule deer (${mule}%)` : `mostly white-tailed deer (${100 - mule}%)`;
   const season = ["", "stays bad all winter", "has a sharp spike in November", "has a much stronger fall peak than usual"][pt];
   $("#details").innerHTML = `<button class="close" aria-label="Close details">×</button>
     <h3>${roadName(route)}</h3><div class="note" style="margin:0">${place}</div>
     <p class="big">${n.toLocaleString()} deer picked up on this mile</p>
     <div class="note" style="margin:0">2016–2025, not counting 2017</div>
-    ${rank(cc, "Deer per mile of road")}${rank(rc, "Risk for each mile you drive")}
+    ${rank(cc, "Deer per mile of road", halves?.[0], halves?.[1])}${rank(rc, "Risk for each mile you drive", halves?.[2], halves?.[3])}
     ${n ? spark(months, peak) : ""}
     <p class="facts">${n ? `Most were picked up in <b>${MONTHS[peak]}</b>. ` : ""}${species ? `They were ${species}. ` : ""}${season ? `This stretch ${season}. ` : ""}Speed limit ${speed} mph.</p>`;
   $("#legend").hidden = true; $("#details").hidden = false;

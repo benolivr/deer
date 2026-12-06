@@ -61,7 +61,7 @@ p + p { margin-top: var(--s2); }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.kicker { font: 700 var(--t-sm)/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
+.kicker { font: 700 var(--t-sm)/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; display: flex; gap: .55em; align-items: center; }
 
 /* ---------- sign parts ---------- */
 /* green guide sign: white border inset from the edge, rounded corners */
@@ -71,7 +71,10 @@ button, input { font: inherit; color: inherit; }
 .guide small { font: 800 13px/1.15 var(--sign); letter-spacing: .08em; margin-right: -.08em; text-transform: uppercase; }
 /* Overpass reserves deep descender space the digits never use: pull the number down and the bottom line up so the gaps match */
 .guide strong { font: 900 88px/0.95 var(--sign); letter-spacing: -.05em; margin: .08em .05em -.09em 0; }
-.diamond { width: 15px; height: 15px; background: var(--copper); border: 2px solid #17231f; border-radius: 2px; transform: rotate(45deg); flex: none; }
+/* the warning diamond, sized to the text beside it: ~1.4x the capital height point to point, margins that make up
+   for the rotated corners poking past its box, and lifted to the capitals' middle (flex centers on the whole line) */
+.diamond { width: .76em; height: .76em; margin: 0 .2em; background: var(--copper); border: .14em solid #17231f; border-radius: .1em;
+  transform: translateY(-.12em) rotate(45deg); flex: none; }
 /* the road edge between sections: white edge line, copper center line that draws itself in */
 .shoulder { height: 34px; background: var(--shoulder); position: relative; }
 .shoulder::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 3px; background: #f3f0e6; }
@@ -79,7 +82,7 @@ button, input { font: inherit; color: inherit; }
   background: repeating-linear-gradient(90deg, var(--copper) 0 36px, transparent 36px 64px); }
 
 /* ---------- top bar: back to the portfolio, and the theme switch ---------- */
-.site { background: var(--lubrecht); color: #fff; font: 700 var(--t-sm) var(--sign); }
+.site { background: var(--maroon); color: #fff; font: 700 var(--t-sm) var(--sign); }
 .site div { width: min(72rem, 100% - 32px); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
 .site a { color: #fff; text-decoration: none; }
 .themebtn { border: 2px solid #fff; background: none; color: #fff; border-radius: 6px; min-height: 32px; padding: 3px 12px 0;
@@ -191,6 +194,19 @@ button, input { font: inherit; color: inherit; }
 .key li { display: flex; align-items: center; gap: var(--s1); }
 .sw { flex: none; width: 32px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 .hint { margin-top: var(--s1); color: var(--muted); }
+/* details card title: the road's shield, then the nearest town on a green guide sign */
+.signs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-right: 36px; }
+.signs .route { font-size: var(--t-sm); margin: 0; }
+/* the worst-mile card's mile-marker post: same green and white inset border as the guide sign */
+.milepost { float: right; margin: 4px 0 var(--s1) var(--s2); width: 5.2rem; padding: 8px 6px 6px; border-radius: 8px; text-align: center;
+  background: var(--lubrecht); color: #fff; box-shadow: inset 0 0 0 3px var(--lubrecht), inset 0 0 0 5px #fff; font-family: var(--sign); }
+.milepost b { display: block; font: 900 2.4rem/1 var(--sign); margin: 2px 0 0; }
+.milepost small { display: block; font: 800 .66rem/1.15 var(--sign); letter-spacing: .06em; text-transform: uppercase; }
+/* the methods lists: no markers, each item starts with its bold lead-in; one diamond marks the cautions heading */
+.leadins { list-style: none; padding-left: 0 !important; }
+.after .leadins li + li { margin-top: var(--s2); }
+.leadins + p { margin-top: var(--s3); }
+.caution { display: flex; align-items: center; gap: .4em; }
 /* the tap hint shares the "What the colors mean" line (floated right of it) instead of taking a line of its own */
 .hint.tap { float: right; margin: 4px 0 0 var(--s1); line-height: 32px; }
 .month { margin-top: var(--s1); }
@@ -344,6 +360,7 @@ footer p + p { margin-top: var(--s1); }
 
     <div class="step" data-mode="cc" data-view="flathead"><div class="card">
       <h2>The worst single miles</h2>
+      <p class="milepost" aria-hidden="true"><small>One mile</small><b>36</b><small>deer a year</small></p>
       <p>US-93 along the north end of Flathead Lake, between Somers and Lakeside, has some of the highest counts in the state: <b>up to 36 deer a year on a single mile</b>.</p>
       <p>Tap any stretch of road to see its numbers.</p>
     </div></div>
@@ -470,8 +487,8 @@ footer p + p { margin-top: var(--s1); }
     <h3>What "risk for each mile you drive" means</h3>
     <p>The number of deer picked up, divided by how many miles all vehicles drove on that stretch. Traffic comes from MDT's traffic counts, adjusted for how traffic rises and falls through the year.</p>
     <p>Each stretch's number also counts deer found nearby, fading out over a couple of miles. That way one unlucky deer doesn't turn a quiet road red.</p>
-    <h3>What this map can't tell you</h3>
-    <ul>
+    <h3 class="caution"><span class="diamond" aria-hidden="true"></span>What this map can't tell you</h3>
+    <ul class="leadins">
       <li><b>Time of day isn't recorded.</b> The records give the date a deer was picked up, not when it was hit, so this map can't show the dawn and dusk risk that MDT warns about.</li>
       <li><b>These are deer picked up, not crashes.</b> Some deer are hit and never found. Some carcasses aren't from crashes.</li>
       <li><b>Only state highways are covered.</b> City streets and county roads aren't in the records, so a road with no color isn't necessarily safe.</li>
@@ -481,7 +498,7 @@ footer p + p { margin-top: var(--s1); }
       <li><b>Winter may be overstated.</b> Deer pickups stay high through March, but police crash reports don't. Deer hidden by snow and found later are one likely reason.</li>
     </ul>
     <h3>How we checked it</h3>
-    <ul>
+    <ul class="leadins">
       <li><b>Against what came next.</b> Every map was redrawn from 2016–2021 only and compared with what crews picked up in 2022–2025. The worst 1% of miles still accounted for 1 in 6 deer.</li>
       <li><b>Against police crash reports.</b> A separate record, made by different people. They agree that November is the worst month.</li>
       <li><b>Against errors in traffic counts.</b> Most roads are counted for two days every few years, and the gaps are estimated. Redrawing the map 200 times with realistic count errors left about 9 in 10 of the worst-1% miles in place.</li>
@@ -497,7 +514,7 @@ footer p + p { margin-top: var(--s1); }
 <footer><div>
   <p>Ben Oliver · Updated December 2026 · Data: Montana Department of Transportation (carcass pickups, traffic counts, speed limits), Montana Highway Patrol via the Stanford Open Policing Project, U.S. Census Bureau (towns). Basemap © OpenStreetMap contributors, OpenFreeMap.</p>
   <p>For researchers and reporters: <a href="methods/">methods and results</a>.</p>
-  <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver. Map software: MapLibre GL (BSD-3-Clause), PMTiles (BSD-3-Clause). Fonts: Overpass, Overpass Mono, Source Serif 4 (SIL Open Font License).</p>
+  <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver.</p>
 </div></footer>
 
 <script>
@@ -535,7 +552,7 @@ const SHORT = { cc: ["Lower half", "Upper half", "Worst 25%", "Worst 10%", "Wors
 SHORT.rc = SHORT.mo = SHORT.cc;
 // names of the routes that have a real shield in shields.png (empty if it can't load: then every route gets the generic one)
 const shieldNames = fetch("shields.json").then(r => r.json()).then(Object.keys).catch(() => []);
-const SHIELD_GAP = 48;  // px of clear space around each road shield; raise for fewer shields
+const SHIELD_GAP = 48;  // px of clear space around each road shield close up (2.5x at state view); raise for fewer
 const TIER_W = [0.5, 0.9, 1.2, 2.2, 3, 4.5];
 const VIEWS = {
   state: { bounds: [[-116.1, 44.3], [-104.0, 49.05]] },
@@ -576,7 +593,7 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
     sp_shared: Math.round(n.species_top1_miles.shared), sp_mule: n.species_top1_miles.mule, sp_white: n.species_top1_miles.whitetail, stops_top1: n.stops_per_mvmt.top1, stops_all: n.stops_per_mvmt.all };
   document.querySelectorAll("[data-num]").forEach(e => e.textContent = fill[e.dataset.num]);
   monthChart(n.state_month); speciesChart(n.species_month); speedChart(n.speed_ratio);
-  worstList(); 
+  sheetReady.then(worstList); 
 }).catch(() => { $("#data-error").hidden = false; });
 
 function monthChart(v) {
@@ -604,6 +621,17 @@ function speedChart(r) {
     + `<p class="note" aria-hidden="true">Deer per mile driven, compared with 65–70 mph roads of the same type and traffic. "?" = too uncertain to call.</p>`;
 }
 
+// ---------- road signs: the real shields (shields@2x.png, the same ones the map draws); a route with no shield,
+// or a page where the sheet didn't load, gets the green text tag instead ----------
+let SHEET = null;
+const sheetReady = fetch("shields@2x.json").then(r => r.json()).then(j => { SHEET = j; }).catch(() => {});
+function roadSign(route, h = 28) {
+  const icons = route.split("/").map(p => SHEET?.[p]);
+  if (!icons.every(Boolean)) return `<span class="route">${roadName(route)}</span>`;
+  const k = h / 44;  // the sheet's icons are 44px tall
+  return `<span class="shields" role="img" aria-label="${roadName(route)}">${icons.map(i => `<span class="shield"
+    style="width:${i.width * k}px;height:${i.height * k}px;background-position:-${i.x * k}px -${i.y * k}px;background-size:${2048 * k}px auto"></span>`).join("")}</span>`;
+}
 // ---------- the worst stretches, as a list anyone can use (keyboard, screen reader, no map) ----------
 const roadName = r => /^C\d/.test(r) ? "State highway" : r.replaceAll("/", " / ");
 function worstList() {
@@ -615,20 +643,12 @@ function worstList() {
   const top = [...best.values()].sort((a, b) => data.stretches[b][3] - data.stretches[a][3]).slice(0, 15);
   $("#worst-rows").innerHTML = top.map(sid => {
     const [route, county, near, n, , , , , rc] = data.stretches[sid];
-    return `<tr data-sid="${sid}"><td><span class="route" data-route="${route}">${roadName(route)}</span><br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
+    return `<tr data-sid="${sid}"><td>${roadSign(route)}<br>${near ? `near ${near}` : `${county} County`}</td><td>${n}</td>
       <td><span class="dot" style="background:${TIER[rc]}"></span>${rc ? WORST[rc - 1] : "Too little traffic to rank"}</td>
       <td><button class="linkbtn">Map →<span class="sr-only">: ${roadName(route)} ${near ? `near ${near}` : ""}</span></button></td></tr>`;
   }).join("");
   // the whole row opens the map; the button is there for keyboards and screen readers (its click bubbles up)
   $("#worst-rows").querySelectorAll("tr").forEach(r => r.onclick = () => window.showStretch?.(r.dataset.sid));
-  // the same real shields the map uses, from shields@2x.png; a route with no shield keeps its text tag
-  fetch("shields@2x.json").then(r => r.json()).then(sheet => $("#worst-rows").querySelectorAll(".route").forEach(el => {
-    const icons = el.dataset.route.split("/").map(p => sheet[p]);
-    if (!icons.every(Boolean)) return;
-    const k = 28 / 44;  // shown 28px tall, from 44px-tall icons
-    el.outerHTML = `<span class="shields">${icons.map(i => `<span class="shield" style="width:${i.width * k}px;height:${i.height * k}px;
-      background-position:-${i.x * k}px -${i.y * k}px;background-size:${2048 * k}px auto"></span>`).join("")}<span class="sr-only">${el.textContent}</span></span>`;
-  })).catch(() => {});
 }
 </script>
 <script>
@@ -727,11 +747,15 @@ map.on("style.load", () => {
   shieldNames.then(names => {
   const key = ["concat", ["get", "net"], "-", ["get", "ref"]], has = ["in", key, ["literal", names]];
   map.addLayer({ id: "shields", type: "symbol", source: "deer", "source-layer": "rt", minzoom: 4,
-    // statewide: interstates and US routes; from zoom 7 add MT routes; from zoom 9 secondary (S-) routes.
-    // The wide padding keeps shields far apart on screen at every zoom, so the map never fills up with them.
-    filter: ["step", ["zoom"], ["all", ["==", ["get", "major"], 1], ["in", ["get", "net"], ["literal", ["I", "US"]]]],
-             7, ["all", ["==", ["get", "major"], 1], ["!=", ["get", "net"], "S"]], 9, true],
-    layout: { "symbol-sort-key": ["match", ["get", "net"], "I", 0, "US", 1, "MT", 2, 3], "icon-padding": SHIELD_GAP,
+    // Shields are placed in sort-key order (interstate, US, Montana primary, secondary) and any that would crowd one
+    // already placed is dropped. Zoomed out there are fewer candidates (one every 25 miles, no secondary routes)
+    // and wider gaps, so only a handful of the top tiers show; close up every route gets its shield.
+    filter: ["step", ["zoom"], ["all", ["==", ["get", "major"], 1], ["!=", ["get", "net"], "S"]], 9, true],
+    layout: { "symbol-sort-key": ["match", ["get", "net"], "I", 0, "US", 1, "MT", 2, 3],
+      // interstates get a tighter gap zoomed out: the basemap's town labels are placed before our shields, and I-90
+      // passes so many towns that with the wide gap it found no room at all at state view
+      "icon-padding": ["interpolate", ["linear"], ["zoom"],
+        5, ["match", ["get", "net"], "I", SHIELD_GAP * 1.5, SHIELD_GAP * 2.5], 9, SHIELD_GAP * 1.5, 12, SHIELD_GAP],
       "icon-image": ["case", has, ["concat", "sh:", key],
         ["concat", ["match", ["get", "net"], "I", "us-interstate_", "US", "us-highway_", "MT", "us-state_", "road_"],
                    ["to-string", ["length", ["get", "ref"]]]]],
@@ -797,7 +821,6 @@ function showDetails(sid) {
   selected = sid;
   for (const l of ["str", "lix"]) map.setFilter(`s-${l}`, ["==", ["get", "sid"], +sid]);
   const peak = months.indexOf(Math.max(...months));
-  const place = [near ? `near ${near}` : "", county ? `${county} County` : ""].filter(Boolean).join(", ");
   // was it the same in each half of the decade? (audit/backtest_web.py)
   const SHORT = ["lower half", "worse than half", "worst 25%", "worst 10%", "worst 1%"];
   const steady = (c, a, b) => {
@@ -811,7 +834,8 @@ function showDetails(sid) {
   const species = mule == null ? "" : mule >= 50 ? `mostly mule deer (${mule}%)` : `mostly white-tailed deer (${100 - mule}%)`;
   const season = ["", "stays bad all winter", "has a sharp spike in November", "has a much stronger fall peak than usual"][pt];
   $("#details").innerHTML = `<button class="close" aria-label="Close details">×</button>
-    <h3>${roadName(route)}</h3><div class="note" style="margin:0">${place}</div>
+    <h3 class="signs">${roadSign(route, 26)}${near ? `<span class="route">${near}</span>` : ""}</h3>
+    <div class="note" style="margin:0">${county ? `${county} County` : ""}</div>
     <p class="big">${n.toLocaleString()} deer picked up on this mile</p>
     <div class="note" style="margin:0">2016–2025, not counting 2017</div>
     ${rank(cc, "Deer per mile of road", halves?.[0], halves?.[1])}${rank(rc, "Risk for each mile you drive", halves?.[2], halves?.[3])}

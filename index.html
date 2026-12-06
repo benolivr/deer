@@ -753,9 +753,10 @@ map.on("style.load", () => {
     filter: ["step", ["zoom"], ["all", ["==", ["get", "major"], 1], ["!=", ["get", "net"], "S"]], 9, true],
     layout: { "symbol-sort-key": ["match", ["get", "net"], "I", 0, "US", 1, "MT", 2, 3],
       // interstates get a tighter gap zoomed out: the basemap's town labels are placed before our shields, and I-90
-      // passes so many towns that with the wide gap it found no room at all at state view
+      // passes so many towns that with the wide gap it found no room at all at state view (tighter still in the
+      // header capture, where Montana fills only half the frame and is zoomed out further)
       "icon-padding": ["interpolate", ["linear"], ["zoom"],
-        5, ["match", ["get", "net"], "I", SHIELD_GAP * 1.5, SHIELD_GAP * 2.5], 9, SHIELD_GAP * 1.5, 12, SHIELD_GAP],
+        5, ["match", ["get", "net"], "I", SHIELD_GAP * (CAPTURE ? 0.75 : 1.5), SHIELD_GAP * 2.5], 9, SHIELD_GAP * 1.5, 12, SHIELD_GAP],
       "icon-image": ["case", has, ["concat", "sh:", key],
         ["concat", ["match", ["get", "net"], "I", "us-interstate_", "US", "us-highway_", "MT", "us-state_", "road_"],
                    ["to-string", ["length", ["get", "ref"]]]]],

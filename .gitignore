@@ -1,0 +1,6 @@
+__pycache__/
+analysis/data/
+analysis/figures/
+502_project1/
+.venv/
+analysis/web/

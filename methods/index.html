@@ -149,7 +149,7 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <p>The two species keep separate hotspots in both periods, too. The worst miles for mule deer and for whitetail overlap by 0.5 miles in 2016–2021 and 1.8 miles in 2022–2025, out of 65–70 miles each.</p>
 
 <h3 id="hunting">Hunting rules and deer range</h3>
-<p>At the markers-bill meeting, a few people asked whether deer pile up where they can't be hunted. I compared each zone with roads of the same system, traffic quartile and speed band (Mantel–Haenszel rate ratio, with 95% intervals from a bootstrap over routes).</p>
+<p>Someone at the markers-bill meeting suggested (I can't remember who) that deer pile up where they can't be hunted. To test it, I compared each zone with roads of the same system, traffic quartile and speed band (a stratified rate ratio, with 95% intervals from a bootstrap over routes).</p>
 <p>It doesn't look like it. Inside city limits and weapons-restricted areas (archery or shotgun only, mostly rings around towns), deer per vehicle mile run at about half the rate of comparable roads: 0.50× (0.22–0.94) and 0.50× (0.31–0.79). Before I added speed to the strata the city ratio was 0.25×, so about half of the town gap is just the lower speed limit. Areas closed to hunting can't be told apart from anywhere else (1.02×, 0.35–2.65, on only 63 miles). I hoped the Libby CWD zone, which has had a special antlerless hunt since 2019, could test population control directly, but it can't: under 300 deer in nine years, a rate that was already rising before the hunt began, and CWD surveillance starting the same year.</p>
 <p>FWP's mapped winter range tells you where deer are, not when they get hit. Whitetail winter range runs 1.68× (1.16–2.47) the rate of comparable roads and mule deer winter range 1.21× (0.85–1.78), but the inside-to-outside ratio is the same in winter as in summer (whitetail 1.97× and 1.85×, mule deer 1.38× and 1.31×). The range polygons are drawn much coarser than a road stretch, though, so a sharper range map might still explain the winter-heavy group in Figure 5. This one doesn't.</p>
 
@@ -161,7 +161,7 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <figcaption>Left and middle: deer per million vehicle miles on rural miles, by tenths of people nearby and of deer harvest. Right: held-out log likelihood gain per 100 units over traffic and road alone.</figcaption></figure>
 <p>Alone, neither one tells you much- each is only weakly rank-correlated with the deer rate (ρ = 0.18 for people, 0.19 for deer). Together, though, they beat either one. Over traffic and road alone, people add 1.1 to the held-out log likelihood, deer 2.0, and both 2.8, and both together improve every held-out district. So each carries something the other doesn't, and deer carries about twice as much as people. The gains overlap a little (1.1 + 2.0 = 3.1 against 2.8) because the two indexes correlate at 0.39.</p>
 <p>The biggest single improvement, by a lot, was splitting deer into mule deer and whitetail. The species-split index more than doubles deer's gain, to 4.9, and adding people on top brings it to 5.5. That makes sense to me: mule deer and whitetail live in different country, and one combined harvest number blurs the two. With police crash reports as the outcome instead, people and deer again beat either alone (people 0.9, deer 1.9, both 2.5), but there the species split adds nothing, which is what I'd expect since crash reports cover every animal and don't record species.</p>
-<p>People's leftover association (2.6× the rate per tenfold more people) is, I think, shared geography: rural homes and whitetails share the same river valleys. A people × deer product term adds very little beyond the two together (2.9 against 2.8), and it's negative. Among the third of miles with the most deer, the rate rises from 0.9 to 1.3 per million vehicle miles as homes increase, then falls to 0.6 at the built-up edge, and inside city limits it's 0.23× the rural rate. People live where deer live, but more people doesn't mean more deer hit.</p>
+<p>People's leftover association (2.6× the rate per tenfold more people) is, I think, shared geography: rural homes and whitetails share the same river valleys. Among the third of miles with the most deer, the rate rises from 0.9 to 1.3 per million vehicle miles as homes increase, then falls to 0.6 at the built-up edge, and inside city limits it's 0.23× the rural rate. People live where deer live, but more people doesn't mean more deer hit.</p>
 
 <h3 id="fig9"><span class="fig">Figure 9</span>Towns, against crash reports</h3>
 <p>Here I put each town on both records at once: deer picked up and crash reports per million vehicle miles within 25 km. Towns above the dashed line record more deer per crash report than the state does.</p>
@@ -201,13 +201,7 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <p>If I had more time, I think the next step would be that random-sample carcass survey. It would put a number on recording directly, instead of me inferring it from a second record.</p>
 
 <h2 id="reproduce">Reproduce</h2>
-<pre>uv run --no-sync python -B audit/backtest_web.py                 # Figures 1, 2, 6, 7; ~2 min
-uv run --no-sync python -B audit/exposure_error.py               # Figure 3; ~1 min
-uv run --no-sync python -B audit/timing_check.py                 # Figure 4
-uv run --no-sync python -B -W ignore audit/population_test.py    # Figure 8; ~3 min
-uv run --no-sync python -B -W ignore audit/recording_probe.py    # Figures 4, 10, 11
-uv run --no-sync jupyter nbconvert --to notebook --execute --inplace graduate_project_deer.ipynb   # Figure 5 inputs; hunting rules and range
-uv run --no-sync python -B audit/methods_figures.py              # draws every figure, both themes</pre>
+<p>All of the code behind this page, plus my course notebook, is in the <a href="https://github.com/benolivr/deer/tree/main/analysis">benolivr/deer</a> repository on GitHub. The <a href="https://github.com/benolivr/deer#reproduce-the-analysis">README</a> links to every dataset, lists which ones have to be downloaded by hand, and gives the order to run the scripts in.</p>
 <p class="note">Data: Montana Department of Transportation; Montana Fish, Wildlife &amp; Parks; U.S. Census Bureau. Figures use a palette checked for color-vision deficiency in both themes.</p>
 </main>
 <script>

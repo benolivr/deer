@@ -1,0 +1,27 @@
+[project]
+name = "deer-analysis"
+version = "0.1.0"
+description = "Analysis behind benoliver.dev/deer"
+requires-python = ">=3.13"
+dependencies = [
+    "geopandas>=1.1",
+    "ipykernel>=7.3",
+    "jupyter>=1.1",
+    "jupytext>=1.19",
+    "matplotlib>=3.11",
+    "nbconvert>=7.17",
+    "numpy>=2.5",
+    "openpyxl>=3.1",
+    "pandas>=3.0",
+    "pillow>=12.3",
+    "pyogrio>=0.13",
+    "rasterio>=1.5",
+    "requests>=2.34",
+    "scikit-learn>=1.7",
+    "scipy>=1.18",
+    "shapely>=2.1",
+    "statsmodels>=0.14",
+]
+
+[dependency-groups]
+bayes = ["jax", "numpyro"]

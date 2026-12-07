@@ -19,8 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-This license covers the code (src/, analysis/, scripts/, site/ and the page code in docs/).
-The map, figures, text and derived data in docs/ are licensed CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/). Third-party files in docs/vendor/ and
-docs/fonts/ keep their own licenses, included next to them.

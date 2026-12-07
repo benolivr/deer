@@ -1,5 +1,6 @@
 __pycache__/
 .venv/
-analysis/data/
-analysis/shields_svg/
-og.html
+data/*
+!data/README.md
+site/shields_svg/
+docs/og.html

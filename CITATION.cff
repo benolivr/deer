@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this map, its data or its code, please cite it as below."
+title: "Where and when Montana drivers hit deer"
+type: dataset
+authors:
+  - family-names: Oliver
+    given-names: Ben
+url: "https://benoliver.dev/deer/"
+repository-code: "https://github.com/benolivr/deer"
+license: CC-BY-4.0
+date-released: 2026-12-07
+keywords:
+  - wildlife-vehicle collisions
+  - mule deer
+  - white-tailed deer
+  - Montana
+  - kernel density

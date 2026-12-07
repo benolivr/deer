@@ -1,0 +1,30 @@
+[project]
+name = "deer"
+version = "0.1.0"
+description = "Analysis behind benoliver.dev/deer"
+requires-python = ">=3.13"
+dependencies = [
+    "geopandas>=1.1",
+    "matplotlib>=3.11",
+    "numpy>=2.5",
+    "openpyxl>=3.1",
+    "pandas>=3.0",
+    "pillow>=12.3",
+    "pyogrio>=0.13",
+    "rasterio>=1.5",
+    "requests>=2.34",
+    "scikit-learn>=1.7",
+    "scipy>=1.18",
+    "shapely>=2.1",
+    "statsmodels>=0.14",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint.isort]
+known-first-party = ["deer"]

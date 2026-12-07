@@ -329,7 +329,7 @@ footer p + p { margin-top: var(--s1); }
     <p class="guide"><small>Road crews pick up about</small> <strong data-num="deer_per_day">16</strong> <small>dead deer a day</small></p>
     <p class="lede">along Montana's state highways. This map shows where they're found, which months are worst, and which roads are riskiest for each trip you take.</p>
   </div>
-  <p class="actions rise" style="--d:3"><a class="btn" href="#map" id="find">Find your road</a><a class="link" href="#how">How I know this</a></p>
+  <p class="actions rise" style="--d:3"><a class="btn" href="#map" id="find">Find your road</a><a class="link" href="#how">Under the hood</a></p>
   <noscript><p class="alert">This map needs JavaScript, which is turned off in your browser. Here is the statewide map of deer picked up per mile of road:<img src="fallback.png" alt="Montana state highways colored by deer picked up per mile of road. The worst stretches, in red, are in the western valleys: around Flathead Lake, the Bitterroot, the Missoula area and southwest Montana."></p></noscript>
   <p class="alert" id="data-error" hidden role="alert">Some of this page's data didn't load, so tapping roads won't show details. Please try refreshing the page.</p>
   </div>
@@ -355,7 +355,7 @@ footer p + p { margin-top: var(--s1); }
       <h2>Where the most deer are hit</h2>
       <p>Each line is a stretch of state highway, colored by how many dead deer crews picked up along it. <b>Red stretches are among the worst 1% in Montana.</b></p>
       <p>The problem is concentrated: nearly <b><span data-num="top1_pct">1 in 5</span></b> of all the deer picked up came from just 1% of highway miles.</p>
-      <p>That isn't hindsight. A map drawn from 2016–2021 alone picked the 1% of miles that went on to account for <b>1 in 6</b> deer picked up in 2022–2025.</p>
+      <p>However, this isn't just hindsight- I redrew the map from 2016–2021 alone, and its worst 1% of miles still caught <b>1 in 6</b> deer picked up in 2022–2025.</p>
     </div></div>
 
     <div class="step" data-mode="cc" data-view="flathead"><div class="card">
@@ -392,16 +392,16 @@ footer p + p { margin-top: var(--s1); }
     <div class="step" data-mode="cc" data-view="kalispell"><div class="card">
       <h2>Where homes and deer share the valley</h2>
       <p>The worst places are rural river valleys, like the Flathead, where homes and whitetails share the same ground. Inside towns, the risk for each mile you drive is about <b>a quarter</b> of the rural rate.</p>
-      <p>Crews around Kalispell also record deer carefully, which makes it look even redder. Near Great Falls they record fewer, so it looks quieter than it is.</p>
+      <p>Crews around Kalispell also record deer really carefully, which makes it look even redder. Near Great Falls they record fewer, so I think it looks quieter than it actually is.</p>
     </div></div>
 
     <div class="step" data-mode="mo" data-view="state"><div class="card">
       <h2>When is it worst?</h2>
       <p><b>November</b>, when deer are in their breeding season (the rut). The risk for each mile you drive is nearly <b>twice the yearly average</b>. Police crash reports, a separate record, peak in November too.</p>
-      <p>In the pickup records, summer is the calmest, at about two-thirds of average. Crash reports put the lull in late winter and spring instead. Some deer found in March and April may have been hit weeks earlier and found when the snow melted.</p>
+      <p>In the pickup records, summer is the calmest, at about two-thirds of average. Crash reports put the lull in late winter and spring instead. My best guess is that some deer found in March and April were hit weeks earlier and only found when the snow melted.</p>
       <p>Use the month slider on the map to watch it change.</p>
       <figure class="chart" id="chart-month" aria-describedby="chart-month-cap"></figure>
-      <p class="note" id="chart-month-cap">Risk for each mile driven, statewide, compared with the yearly average (dashed line). 2017 is left out (see "How I know this").</p>
+      <p class="note" id="chart-month-cap">Risk for each mile driven, statewide, compared with the yearly average (dashed line). 2017 is left out (see "Under the hood").</p>
     </div></div>
 
     <div class="step" data-mode="pt" data-view="state"><div class="card">
@@ -426,7 +426,7 @@ footer p + p { margin-top: var(--s1); }
 
     <div class="step" data-mode="rc" data-view="state"><div class="card">
       <h2>Speed</h2>
-      <p>Comparing roads of the same type and traffic, those signed <b>45 mph or less see about a quarter</b> as many deer per mile driven as 65–70 mph roads. Most of those slow roads are in and near towns, so it isn't only speed. Above 50 mph the differences are small and uncertain.</p>
+      <p>Comparing roads of the same type and traffic, those signed <b>45 mph or less see about a quarter</b> as many deer per mile driven as 65–70 mph roads. Most of those slow roads are in and near towns, though, so I don't think it's only speed. Above 50 mph the differences are small and uncertain.</p>
       <div class="chart bars" id="chart-speed" role="img" aria-label="Deer per mile driven compared with 65 to 70 mph roads: 45 or less, 0.27 times; 50 to 60, 0.95; 65 to 70, 1; 75 to 80, 1.29, uncertain."></div>
       <p>Highway Patrol speeding stops <b>don't happen where the deer are</b>. Troopers write most of them near towns and on interstates, while the deer hotspots are on rural two-lane highways. The worst stretches see <span data-num="stops_top1">2.1</span> stops per million miles driven, against <span data-num="stops_all">3.3</span> on a typical highway.</p>
     </div></div>
@@ -480,11 +480,11 @@ footer p + p { margin-top: var(--s1); }
     </table>
   </section>
   <section id="how">
-    <h2>How I know this</h2>
+    <h2>Under the hood</h2>
     <h3>Where the numbers come from</h3>
-    <p>When Montana Department of Transportation crews remove a dead deer from a state highway, they record the road, the mile marker, the date and the species. This map uses those records from <b>2016 to 2025</b>, about <span data-num="deer_k">51,000</span> deer. 2017 is left out because many of that year's spring and summer pickups were never entered.</p>
+    <p>When Montana Department of Transportation crews remove a dead deer from a state highway, they record the road, the mile marker, the date and the species. I used those records from <b>2016 to 2025</b>, about <span data-num="deer_k">51,000</span> deer. I left out 2017, since many of that year's spring and summer pickups were never entered.</p>
     <h3>What "risk for each mile you drive" means</h3>
-    <p>The number of deer picked up, divided by how many miles all vehicles drove on that stretch. Traffic comes from MDT's traffic counts, adjusted for how traffic rises and falls through the year.</p>
+    <p>It's the number of deer picked up, divided by how many miles all vehicles drove on that stretch. I took traffic from MDT's traffic counts and adjusted it for how traffic rises and falls through the year (some recreation roads carry three times as many cars in summer as in winter).</p>
     <p>Each stretch's number also counts deer found nearby, fading out over a couple of miles. That way one unlucky deer doesn't turn a quiet road red.</p>
     <h3 class="caution"><span class="diamond" aria-hidden="true"></span>What this map can't tell you</h3>
     <ul class="leadins">
@@ -493,22 +493,22 @@ footer p + p { margin-top: var(--s1); }
       <li><b>Only state highways are covered.</b> City streets and county roads aren't in the records, so a road with no color isn't necessarily safe.</li>
       <li><b>Hot spots move.</b> About half of the worst-1% stretches are in the worst 1% in both 2016–2021 and 2022–2025, and all of them are in the worst 10% in both. Tap a stretch to see whether it held in both periods.</li>
       <li><b>Recording care differs by place and year.</b> Some maintenance areas pick up 6 deer for every crash report; others, fewer than 1 for every 10. In about 1 in 6, pickups jumped or fell sharply in one year while police crash reports didn't. Kalispell's careful recording makes it look redder than crash reports alone would; Great Falls looks quieter than it is.</li>
-      <li><b>Winter may be overstated.</b> Deer pickups stay high through March, but police crash reports don't. Deer hidden by snow and found later are one likely reason.</li>
+      <li><b>Winter may be overstated.</b> Deer pickups stay high through March, but police crash reports don't. My best guess is deer hidden by snow and found later.</li>
     </ul>
     <h3>How I checked it</h3>
     <ul class="leadins">
-      <li><b>Against what came next.</b> Every map was redrawn from 2016–2021 only and compared with what crews picked up in 2022–2025. The worst 1% of miles still accounted for 1 in 6 deer.</li>
-      <li><b>Against police crash reports.</b> A separate record, made by different people. They agree that November is the worst month.</li>
-      <li><b>Against errors in traffic counts.</b> Most roads are counted for two days every few years, and the gaps are estimated. Redrawing the map 200 times with realistic count errors left about 9 in 10 of the worst-1% miles in place.</li>
-      <li><b>Against chance.</b> Each stretch's monthly pattern was compared with what random timing would produce, and only the ones that clearly beat it are colored.</li>
+      <li><b>Against what came next.</b> I redrew every map from 2016–2021 only and compared it with what crews picked up in 2022–2025. The worst 1% of miles still caught 1 in 6 deer.</li>
+      <li><b>Against police crash reports.</b> They're a separate record, made by different people, and they agree that November is the worst month.</li>
+      <li><b>Against errors in traffic counts.</b> Most roads are only counted for two days every few years, and the gaps are estimated. I redrew the map 200 times with realistic count errors, and about 9 in 10 of the worst-1% miles stayed put.</li>
+      <li><b>Against chance.</b> I compared each stretch's monthly pattern with what random timing would produce, and only colored the ones that clearly beat it.</li>
     </ul>
     <p>The details and the numbers behind each check are on the <a href="methods/">methods page</a>.</p>
-    <p>This is a personal graduate research project by Ben Oliver. It has not been peer reviewed.</p>
   </section>
 </div>
 </main>
 
 <footer><div>
+  <p>I'm a grad student, and I built this after my first deer map got more questions than I could answer. It's a personal research project and hasn't been peer reviewed.</p>
   <p>Ben Oliver · Updated December 2026 · Data: Montana Department of Transportation (carcass pickups, traffic counts, speed limits), Montana Highway Patrol via the Stanford Open Policing Project, U.S. Census Bureau (towns). Basemap © OpenStreetMap contributors, OpenFreeMap.</p>
   <p>For researchers and reporters: <a href="methods/">methods and results</a>.</p>
   <p>Map and data: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Free to reuse with credit to Ben Oliver.</p>

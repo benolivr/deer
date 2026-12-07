@@ -1,7 +1,7 @@
 """Figures for benoliver.dev/deer/methods, drawn from the audit's saved results.
 
 Each figure is written twice, for the page's light and dark themes:
-web/methods/fig/<name>-light.svg and -dark.svg. Palette: three categorical slots
+methods/fig/<name>-light.svg and -dark.svg. Palette: three categorical slots
 (blue, orange, aqua), validated against both page surfaces; every series is direct-labelled.
 
     uv run --no-sync python -B audit/methods_figures.py      # ~10 s, after the audit scripts
@@ -16,7 +16,7 @@ import pandas as pd
 
 ROOT = Path(__file__).parents[1]
 A = ROOT / "data" / "audit"
-OUT = ROOT / "web" / "methods" / "fig"
+OUT = ROOT.parent / "methods" / "fig"
 J = lambda name: json.loads((A / f"{name}.json").read_text())
 MONTHS = list("JFMAMJJASOND")
 
@@ -193,7 +193,7 @@ def _seasons():
         lab, centers = S.regimes(SW, 3)
         D, T = SW["D"], SW["T"]
         f.write_text(json.dumps({
-            "k": list(range(2, 8)), "ari": [float(a) for a in pd.read_pickle(ROOT / "data/nb_cache/holdout_ari.pkl")],
+            "k": list(range(2, 8)), "ari": [float(S.holdout_agreement(SW, k)) for k in range(2, 8)],
             "centers": centers.tolist(), "state": S.rates(D.sum(0, keepdims=True), T.sum(0, keepdims=True))[0].tolist()}))
     return json.loads(f.read_text())
 

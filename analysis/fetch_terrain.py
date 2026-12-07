@@ -10,7 +10,7 @@ import rasterio
 from rasterio.mask import mask
 
 URL = "/vsicurl/https://data.earthenv.org/topography/tri_1KMmn_GMTEDmd.tif"
-BORDER = Path(__file__).parents[1] / "502_project1" / "MT-border.gdb"
+BORDER = Path(__file__).parent / "data" / "project1" / "MT-border.gdb"
 OUT = Path(__file__).parent / "data" / "montana_tri_1km.tif"
 
 if __name__ == "__main__":

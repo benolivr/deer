@@ -1,6 +1,6 @@
-"""Screenshot the live statewide map for the page header, in both themes (web/hero*.webp).
+"""Screenshot the live statewide map for the page header, in both themes (hero*.webp).
 
-Run with the site served locally (the deer-web preview, or `npx http-server web -p 8137`):
+Run with the site served locally (the deer-web preview, or `npx http-server .. -p 8137`):
     uv run --with playwright python capture_hero.py
 Uses the installed Google Chrome, so no browser download is needed. Writes hero(-dark)-4800.webp (3x) and hero(-dark).webp (half size), light and dark. Rerun after changing map colors or style.
 """
@@ -12,7 +12,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8137/#capture"
-WEB = Path(__file__).parent / "web"
+WEB = Path(__file__).parents[1]  # the site is the repo root
 
 # one sharp capture per theme (4800 px wide, for 4K and other high-density screens) and a smaller copy of each;
 # the page picks the theme's pair with CSS and the size with srcset

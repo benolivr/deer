@@ -26,7 +26,7 @@ DATA = Path(__file__).parents[1] / "data"
 OUT = DATA / "audit"
 SYSTEMS = ("I", "N", "P", "S", "X")
 YEARS = range(2016, 2026)
-P1 = Path(__file__).parents[2] / "502_project1" / "MT_wvc_lixels_master_99.gpkg"
+P1 = Path(__file__).parents[1] / "data" / "project1" / "MT_wvc_lixels_master_99.gpkg"
 
 
 def rp(s):

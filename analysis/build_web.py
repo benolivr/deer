@@ -2,10 +2,10 @@
 
 Reuses the notebook's own modules, so every class on the website is the class the notebook draws.
 
-    uv run python build_web.py          # writes web/deer.pmtiles and web/data.json (~2 min)
+    uv run python build_web.py          # writes deer.pmtiles and data.json (~2 min)
 
 Tile layers: `lix` (160 m lixels, zoom 9+) and `str` (1-mile stretches, zoom 4-8). Both carry the
-same integer codes, decoded in web/index.html:
+same integer codes, decoded in index.html:
     rc, cc  rate / count class: 0 none or too little traffic, 1-5 = <p50, p50-75, p75-90, p90-99, top 1%
     sh      traffic shift: 0 not rated, 1 much lower ... 3 about the same ... 5 much higher
     mo      12-character string of monthly rate classes (0-5), whole-year breaks, 2017 left out
@@ -27,7 +27,7 @@ import hunting_zones as H
 import seasonal_swing as S
 from build_news_layer import attach, route_attributes
 
-OUT = Path(__file__).parent / "web"
+OUT = Path(__file__).parents[1]  # the site is the repo root
 SHIFT_BREAKS = [-30, -10, 10, 30]          # percentile points
 MULE_BREAKS = [0.12, 0.22, 0.35, 0.50]     # statewide share is 27%, inside "typical"
 MIN_SPECIES = 10.0                          # kernel-weighted carcasses, as in View 7
@@ -167,8 +167,8 @@ def headline_numbers(master, SW, lix, stats, codes):
 
     deer_c, mv_c = master.deer.to_numpy(float), master.mvmt.to_numpy()
     sp_eff = H.speed_effect(lix, deer_c, mv_c, stats["speed"])
-    stops = pd.read_pickle(Path(__file__).parent / "data/nb_cache/speeding_stops.pkl")[0]
     mid = SW["mid"]
+    stops = H.speeding_stops(lix, mid)[0]
     stop_rate = (S.kernel_matrix(mid, lix.sigma_m.to_numpy()) @ stops) / master.mvmt_k.to_numpy()
     top1_rate = codes.rc.to_numpy() == 5
     return {
@@ -188,7 +188,7 @@ def headline_numbers(master, SW, lix, stats, codes):
 
 
 def check_story(popup, n_years):
-    """The claims typed into web/index.html's story cards; a rebuild that breaks one fails here."""
+    """The claims typed into index.html's story cards; a rebuild that breaks one fails here."""
     S = list(popup.values())  # [route, county, near, n, months, mule, speed, cc, rc, pt, lon, lat, halves]
     on = lambda route, towns: [r for r in S if route in r[0].split("/") and r[2] in towns]
     flathead = on("US-93", {"Somers", "Lakeside"})
@@ -222,7 +222,7 @@ def route_points(st):
 
 TIER = ["#a7a7a7", "#2d70b7", "#38c266", "#e2dc38", "#ff5e12", "#af0000"]  # same turbo classes as the page
 TIER_W = [0.3, 0.5, 0.7, 0.9, 1.2, 1.8]
-STATE = "zip://" + str(Path(__file__).parent.parent / "502_project1/MontanaStateBoundary.zip") + "!State.gdb"
+STATE = "zip://" + str(Path(__file__).parent / "data/project1/MontanaStateBoundary.zip") + "!State.gdb"
 
 
 def write_images(st):
@@ -245,7 +245,7 @@ def write_images(st):
     fig.savefig(OUT / "fallback.png", bbox_inches="tight", facecolor=fig.get_facecolor(), pad_inches=0.1)
     plt.close(fig)
 
-    # the header picture (web/hero*.webp) and the link preview (web/og.png) are screenshots of the live page:
+    # the header picture (hero*.webp) and the link preview (og.png) are screenshots of the live page:
     # see capture_hero.py and capture_og.py
 
 

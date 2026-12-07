@@ -1,6 +1,6 @@
-"""Screenshot web/og.html to web/og.png, the 1200x630 link preview card.
+"""Screenshot og.html to og.png, the 1200x630 link preview card.
 
-Run with the site served locally (the deer-web preview, or `npx http-server web -p 8137`):
+Run with the site served locally (the deer-web preview, or `npx http-server .. -p 8137`):
     uv run --with playwright python capture_og.py [base URL]
 Rerun after changing the design or the header map (it uses hero-4800.webp).
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8137"
-OUT = Path(__file__).parent / "web" / "og.png"
+OUT = Path(__file__).parents[1] / "og.png"
 
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome")

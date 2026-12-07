@@ -155,7 +155,7 @@ def main():
                  A / "stretch_halves.pkl")
 
     # --- headline: worst single mile on US-93 at the north end of Flathead Lake ---
-    data = json.loads((ROOT / "web" / "data.json").read_text())
+    data = json.loads((ROOT.parent / "data.json").read_text())
     pop = data["stretches"]
     fl = [int(i) for i, r in pop.items() if "US-93" in r[0].split("/") and r[2] in ("Somers", "Lakeside")]
     per = lambda y, ny: np.bincount(sid, y, minlength=sid.max() + 1)[fl] / ny

@@ -1,6 +1,5 @@
 __pycache__/
-analysis/data/
-analysis/figures/
-502_project1/
 .venv/
-analysis/web/
+analysis/data/
+analysis/shields_svg/
+og.html

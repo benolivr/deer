@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-XLSX = Path(__file__).parents[1] / "502_project1" / "CarcassData2016-2025.xlsx"
+XLSX = Path(__file__).parent / "data" / "project1" / "CarcassData2016-2025.xlsx"
 LAG_DAYS = 2
 SEASON = {m: s for s, ms in {"Winter": (12, 1, 2), "Spring": (3, 4, 5),
                              "Summer": (6, 7, 8), "Fall": (9, 10, 11)}.items() for m in ms}

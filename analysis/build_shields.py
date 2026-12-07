@@ -1,13 +1,13 @@
 """Pack the route shield SVGs (shields_svg/, public domain, from Wikimedia Commons) into a MapLibre sprite sheet.
 
-Writes web/shields.png + .json and web/shields@2x.png + .json; icon names are the file stems (I-90, US-93, MT-200, S-201).
+Writes shields.png + .json and shields@2x.png + .json; icon names are the file stems (I-90, US-93, MT-200, S-201).
 Run: uv run --with pillow python build_shields.py
 """
 import io, json, pathlib, subprocess
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
-SRC, OUT = HERE / "shields_svg", HERE / "web"
+SRC, OUT = HERE / "shields_svg", HERE.parent  # the site is the repo root
 HEIGHT = 22      # shield height in CSS px on the map
 SHEET_W = 1024   # sheet width at 1x
 

@@ -63,8 +63,9 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <li><b>It predicts.</b> Built on 2016–2021, the worst 1% of miles hold 16.6% of the deer picked up in 2022–2025: 78% of the best any list could do, and 17 times random (<a href="#fig1">Figure 1</a>).</li>
 <li><b>It's stable.</b> Every worst-1% stretch ranks in the worst 10% in both periods (<a href="#fig2">Figure 2</a>), and 90–97% survive redrawing under measured traffic-count error (<a href="#fig3">Figure 3</a>).</li>
 <li><b>November is the rut.</b> The peak shows up independently in pickups, police crash reports and the buck share of the deer killed (<a href="#fig4">Figure 4</a>).</li>
-<li><b>Deer, not people.</b> A deer index carries twice the out-of-district predictive gain of human population, and nearly five times when split by species (<a href="#fig7">Figure 7</a>).</li>
-<li><b>Recording is measured, not assumed.</b> Crash reports expose 15 maintenance sections whose recording changed, and they separate quiet towns from under-recorded ones (<a href="#fig8">Figures 8</a> and <a href="#fig9">9</a>).</li>
+<li><b>Some roads keep their own calendar.</b> k-means on monthly risk profiles finds three seasonal groups, with k chosen by even/odd-year agreement and every colored mile tested against a permutation null (<a href="#fig5">Figure 5</a>).</li>
+<li><b>Deer, not people.</b> A deer index carries twice the out-of-district predictive gain of human population, and nearly five times when split by species (<a href="#fig8">Figure 8</a>).</li>
+<li><b>Recording is measured, not assumed.</b> Crash reports expose 15 maintenance sections whose recording changed, and they separate quiet towns from under-recorded ones (<a href="#fig9">Figures 9</a> and <a href="#fig10">10</a>).</li>
 <li><b>It's on the record.</b> The 2026 worst-1% lists are frozen and hashed, with a pass mark fixed in advance (<a href="#forecast">Forecast</a>).</li>
 </ul>
 </div>
@@ -78,12 +79,12 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <tr><td>Reported animal crashes, 2015–2024: month, route, reference post</td><td>MDT Public Crash Information (Animals)</td><td>Independent outcome throughout</td></tr>
 <tr><td>Traffic segments and count-site AADT histories, each year flagged counted or estimated; 111 continuous count stations</td><td>MDT Traffic MapServer</td><td>Exposure; count error (Figure 3)</td></tr>
 <tr><td>Monthly traffic factors</td><td>MDT 2025 adjustment factors</td><td>Monthly exposure</td></tr>
-<tr><td>Posted speed limits</td><td>MDT ALTIS route events</td><td>Figure 6</td></tr>
-<tr><td>2020 population by census block; city limits</td><td>U.S. Census Bureau, TIGER/Line</td><td>Figures 7 and 8</td></tr>
-<tr><td>Deer harvest by hunting district and species, 2016–2025; hunting districts</td><td>Montana Fish, Wildlife &amp; Parks (FWP) harvest estimates</td><td>Deer index (Figure 7); die-offs</td></tr>
-<tr><td>Roadkill salvage permits by county, first year (2013–14)</td><td>FWP, via <a href="https://flatheadbeacon.com/2014/11/24/860-roadkill-salvage-permits-issued-first-year-law/">Flathead Beacon</a></td><td>Figure 10</td></tr>
+<tr><td>Posted speed limits</td><td>MDT ALTIS route events</td><td>Figure 7</td></tr>
+<tr><td>2020 population by census block; city limits</td><td>U.S. Census Bureau, TIGER/Line</td><td>Figures 8 and 9</td></tr>
+<tr><td>Deer harvest by hunting district and species, 2016–2025; hunting districts</td><td>Montana Fish, Wildlife &amp; Parks (FWP) harvest estimates</td><td>Deer index (Figure 8); die-offs</td></tr>
+<tr><td>Roadkill salvage permits by county, first year (2013–14)</td><td>FWP, via <a href="https://flatheadbeacon.com/2014/11/24/860-roadkill-salvage-permits-issued-first-year-law/">Flathead Beacon</a></td><td>Figure 11</td></tr>
 </tbody></table></div>
-<p>The map is built on 160 m road segments (lixels), smoothed with a terrain-scaled Gaussian kernel (σ = 2.5 km) and grouped into 1-mile stretches for display; classes break at the 50th, 75th, 90th and 99th percentiles. Comparisons against crash reports and census data use fixed 1-mile units of state-maintained highway, 10,477 of them. Mileposts are converted to route measure, which places 98.6% of carcasses. 2017 is excluded throughout: most of that year's spring and summer pickups were never entered. A carcass is a deer picked up; a crash report covers any animal.</p>
+<p>The map is built on 160 m road segments (lixels), smoothed with a terrain-scaled Gaussian kernel (σ = 2.5 km) and grouped into 1-mile stretches for display; classes break at the 50th, 75th, 90th and 99th percentiles. Comparisons against crash reports and census data use fixed 1-mile units of state-maintained highway, 10,477 of them. 2017 is excluded throughout: most of that year's spring and summer pickups were never entered. That leaves 49,368 records holding 52,222 deer, since 2,449 records log more than one deer (up to 15). Mileposts are converted to route measure, which places 51,352 of those deer on the mapped network. A carcass is a deer picked up; a crash report covers any animal.</p>
 
 <h2 id="where">Where are deer hit?</h2>
 
@@ -115,7 +116,14 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <p>Pickups and crash reports both peak in November, at 1.8× and 2.0× the yearly average, and the whitetail buck share peaks with them at 43%. That's the rut, seen three ways. Mule deer add a June buck peak as yearlings disperse from their mothers.</p>
 <p>The two records diverge in late winter. February to April has 3–4 deer picked up per crash report, against about 1 in summer, and 23% of those pickups are entered in batches, against 10–12% in summer. This is the signature of deer accumulating under snow and collected at melt.</p>
 
-<h3 id="fig5">Figure 5: The seasonal groups replicate</h3>
+<h3 id="fig5">Figure 5: Three seasonal groups, found by k-means</h3>
+<p>Each 160 m segment gets a 12-month profile: its kernel-smoothed rate in each month relative to its own yearly rate, on a log<sub>2</sub> scale so 2× and 0.5× sit equally far from flat. The 16,940 segments with at least 50 kernel-weighted carcasses (1,637 miles) are clustered with k-means. The number of groups is chosen by held-out agreement: k-means is fit separately on even and odd years, and the two partitions are scored with the adjusted Rand index (ARI).</p>
+<figure><img class="fl" src="fig/seasons-light.svg" alt="Left: even- versus odd-year agreement by number of groups, highest at k = 3 with ARI 0.70. Right: the three group centers by month: one high from January to April and low in summer, one peaking in November, one following the statewide shape." loading="lazy"><img class="fd" src="fig/seasons-dark.svg" alt="" loading="lazy">
+<figcaption>Left: agreement between k-means fit on even years and on odd years (adjusted Rand index; 0 is chance, 1 is identical). Right: the three cluster centers and the statewide profile, as each month's rate over the yearly rate.</figcaption></figure>
+<p>k = 3 is the most repeatable partition: ARI 0.70, against 0.61 at k = 5 and 0.08 at k = 2. The centers are distinct shapes. One runs at 1.7–2.4× its yearly rate from January to April and drops to a fifth of it in summer. One peaks at 2.0× in November, with every other month but October below average. The third follows the statewide shape.</p>
+<p>A stretch is colored on the map only if its seasonal swing, the rate in its worst three consecutive months over its yearly rate, beats chance. The null shuffles months among all carcasses 200 times with every carcass kept in place, which preserves the statewide seasonal mix and removes any local timing. At a 5% false discovery rate (Benjamini–Hochberg), 41% of profiled miles swing significantly: 670 miles, of which 209 are winter-heavy, 141 November-spike, and 320 follow the statewide shape with a much stronger peak. Their median swings are 2.9×, 2.1× and 2.1×, against 1.55× for the state as a whole.</p>
+
+<h3 id="fig6">Figure 6: The seasonal groups replicate</h3>
 <p>The k-means groups were fit on all years. Here each period alone was assigned to the nearest group profile, against a chance baseline from stretches with no significant seasonal pattern.</p>
 <figure><img class="fl" src="fig/patterns-light.svg" alt="Bars: 68% of winter-heavy miles return to their group in both periods against 6% by chance; November spike 63% against 23%; stronger fall peak 49% against 30%." loading="lazy"><img class="fd" src="fig/patterns-dark.svg" alt="" loading="lazy">
 <figcaption>Miles placed back in their own group by each period alone, against the chance baseline.</figcaption></figure>
@@ -123,23 +131,24 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 
 <h2 id="roads">Which roads?</h2>
 
-<h3 id="fig6">Figure 6: Slow roads, low rates, in both periods</h3>
+<h3 id="fig7">Figure 7: Slow roads, low rates, in both periods</h3>
 <p>A Poisson model on route, speed band, road system and traffic quartile, with errors clustered by route, fit separately to each period.</p>
 <figure><img class="fl" src="fig/speed-light.svg" alt="Dot plot: roads signed 45 mph or less have 0.25 times the deer rate of 65 to 70 mph roads in 2016–2021 and 0.29 times in 2022–2025." loading="lazy"><img class="fd" src="fig/speed-dark.svg" alt="" loading="lazy">
 <figcaption>Deer per vehicle mile on roads signed 45 mph or less, relative to 65–70 mph roads of the same type and traffic, with 95% intervals.</figcaption></figure>
 <p>Roads signed 45 mph or less carry a quarter of the deer rate of 65–70 mph roads of the same type and traffic: 0.25× (95% CI 0.18–0.35) in 2016–2021 and 0.29× (0.21–0.39) in 2022–2025.</p>
+<p>Highway Patrol speeding stops sit apart from the deer too. 557,354 speeding stops from 2009–2017 (Stanford Open Policing Project) were placed on the network and smoothed with the map's kernel. Worst-1% risk stretches see a median 2.1 stops per million vehicle miles, against 3.3 across all stretches, and the stop rate is weakly tied to the deer rate (ρ = 0.20). Holding road type, traffic and speed band fixed, no quartile of stop rate differs from the lowest: rate ratios run 0.75–1.10, every interval spanning 1. Enforcement concentrates near towns and on interstates; deer concentrate on rural two-lane highways.</p>
 <p>The two species keep separate hotspots in both periods. The worst miles for mule deer and for whitetail overlap by 0.5 miles in 2016–2021 and 1.8 miles in 2022–2025, out of 65–70 miles each.</p>
 
 <h2 id="people">People or deer?</h2>
 
-<h3 id="fig7">Figure 7: Where deer live predicts better than where people live</h3>
+<h3 id="fig8">Figure 8: Where deer live predicts better than where people live</h3>
 <p>Each rural 1-mile unit (outside city limits) carries two indexes: people within 5 km, from 2020 census blocks, and deer, as FWP's 2016–2025 mean harvest per square mile of the unit's hunting district. Models are NB2 negative binomial with a log exposure offset and a baseline of traffic, road system, lanes, speed, terrain and distance to water, scored by leave-one-MDT-district-out cross-validation (held-out log likelihood). Rank correlations below 0.2 are called weak.</p>
 <figure><img class="fl" src="fig/people-light.svg" alt="Left two panels: deer per million vehicle miles across tenths of rural miles, ranked by people nearby and by deer harvest; neither rises cleanly. Right: held-out gain over traffic and road alone is 1.1 for people, 2.1 for deer, 4.9 for deer by species and 3.0 for people times deer." loading="lazy"><img class="fd" src="fig/people-dark.svg" alt="" loading="lazy">
 <figcaption>Left and middle: deer per million vehicle miles on rural miles, by tenths of people nearby and of deer harvest. Right: held-out log likelihood gain per 100 units over traffic and road alone.</figcaption></figure>
 <p>Unconditionally, both are weak (ρ = 0.18 for people, 0.19 for deer). Conditioned on road and traffic, the deer index separates: it adds 2.1 to held-out log likelihood against 1.1 for population, and 4.9 when mule deer and whitetail enter separately. The ordering replicates with police crash reports as the outcome (deer 1.9, people 0.9).</p>
 <p>Population's residual association, 2.6× the rate per tenfold more people, is shared geography: rural homes and whitetails occupy the same river valleys (the two indexes correlate at 0.39). The people × deer interaction is negative. Among the third of miles with the most deer, the rate rises from 0.9 to 1.3 per million vehicle miles as homes increase, then falls to 0.6 at the built-up edge, and inside city limits it is 0.23× the rural rate. People live where deer live; more people does not mean more deer hit.</p>
 
-<h3 id="fig8">Figure 8: Towns, against crash reports</h3>
+<h3 id="fig9">Figure 9: Towns, against crash reports</h3>
 <p>Each town is placed on both records at once: deer picked up and crash reports per million vehicle miles within 25 km. Points above the dashed line record more deer per crash report than the state.</p>
 <figure><img class="fl" src="fig/towns-light.svg" alt="Scatter: deer picked up against crash reports per million vehicle miles within 25 km of six towns. Billings is lowest on both. Kalispell is far above the statewide line, Great Falls and Missoula below it." loading="lazy"><img class="fd" src="fig/towns-dark.svg" alt="" loading="lazy">
 <figcaption>Within 25 km of each town, 2016 and 2018–2024. Dashed line: the statewide 1.85 deer per crash report.</figcaption></figure>
@@ -147,21 +156,21 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 
 <h2 id="records">How the records are made</h2>
 
-<h3 id="fig9">Figure 9: Recording changes, found against crash reports</h3>
+<h3 id="fig10">Figure 10: Recording changes, found against crash reports</h3>
 <p>Deer per crash report is stable within a maintenance section unless recording practice changes. Each of the 81 sections with enough data was tested for a single break: a quasi-binomial change point, Bonferroni-corrected over split years, Benjamini–Hochberg FDR 5% across sections, and at least a twofold change.</p>
 <figure><img class="fl" src="fig/breaks-light.svg" alt="Dumbbell chart: 15 maintenance sections with deer per crash report before and after a break year. Several fall to near zero, including Cascade in 2019, Ravalli in 2019 and Carbon and Stillwater in 2021; others rise, including Lake in 2022 and Meagher in 2019." loading="lazy"><img class="fd" src="fig/breaks-dark.svg" alt="" loading="lazy">
 <figcaption>Deer picked up per crash report before and after each section's break. Labels give section, main county and break year.</figcaption></figure>
 <p>15 sections break, holding 13.5% of highway miles and 12% of carcasses. Some nearly stop recording, including the section around Great Falls in 2019; others start or double, like the east shore of Flathead Lake in 2022.</p>
 <p>The breaks do not drive hotspot movement. Dropping the 15 sections moves worst-1% persistence from 51% to 54%, inside the 47–62% range from dropping 15 random sections. They concentrate in winter-heavy stretches (16% of winter-heavy miles against 9% of all profiled miles). The section list and break years are compiled for MDT maintenance staff.</p>
 
-<h3 id="fig10">Figure 10: Salvage</h3>
+<h3 id="fig11">Figure 11: Salvage</h3>
 <p>Since November 2013, drivers may salvage road-killed deer with a free FWP permit, and a salvaged deer never enters MDT's records.</p>
 <figure><img class="fl" src="fig/salvage-light.svg" alt="Bars: first-year salvage permits per 100 deer picked up a year, from 9 in Cascade and 15 in Flathead to 46 to 48 in Yellowstone, Ravalli and Gallatin." loading="lazy"><img class="fd" src="fig/salvage-dark.svg" alt="" loading="lazy">
 <figcaption>FWP salvage permits in the program's first year per 100 deer picked up a year, by county.</figcaption></figure>
 <p>Permits run 9 per 100 pickups in Cascade and 15 in Flathead, against 46–48 in Yellowstone, Ravalli and Gallatin: salvage removes proportionally three to five times more deer from the record around Billings, Hamilton and Bozeman. It reinforces the Billings result but cannot produce it, because Billings is equally low in crash reports.</p>
 
 <h3 id="dieoffs">Die-offs and recording, separated</h3>
-<p>Carcasses and FWP harvest were compared by FWP region and year. In Region 7 (southeast) both fell together after 2020 (r = 0.68): a real decline in deer. In Region 5 (Billings) carcasses fell by about three-quarters from 2016 to 2021 while harvest rose (r = −0.62): a recording change, matching the Yellowstone and Carbon breaks in Figure 9.</p>
+<p>Carcasses and FWP harvest were compared by FWP region and year. In Region 7 (southeast) both fell together after 2020 (r = 0.68): a real decline in deer. In Region 5 (Billings) carcasses fell by about three-quarters from 2016 to 2021 while harvest rose (r = −0.62): a recording change, matching the Yellowstone and Carbon breaks in Figure 10.</p>
 
 <h2 id="forecast">A forecast for 2026</h2>
 <p>The map's worst-1% stretches were frozen on 4 December 2026, before any 2026 records were released: 94 stretches (90 miles) for most deer and 97 (93 miles) for risk per trip, in <a href="forecast_2026.csv">forecast_2026.csv</a>, SHA-256:</p>
@@ -172,21 +181,21 @@ pre { background: var(--card); border: 1px solid var(--rule); padding: 12px; ove
 <p>The map does what it claims. Its worst miles predict four unseen years at close to the oracle ceiling, its rankings hold under measured traffic-count error, its timing appears in police reports and in the deer themselves, and its geography follows deer rather than people. Recording practice, the usual weak point of carcass data, is measured section by section against an independent record rather than assumed away.</p>
 <p>Several results carry limits worth naming.</p>
 <ul>
-<li><b>Recording effort.</b> Figure 9 finds abrupt changes; gradual differences in care between sections are not yet modeled. A hierarchical model that estimates each section's recording rate along routes, anchored on crash reports, is implemented in <code>audit/bayes.py</code>. A field carcass survey on a random sample of road would settle recording rates directly.</li>
+<li><b>Recording effort.</b> Figure 10 finds abrupt changes; gradual differences in care between sections are not yet modeled. A field carcass survey on a random sample of road would settle recording rates directly.</li>
 <li><b>Late winter.</b> Batch entry and the high carcass-to-crash ratio in February–April mean pickups overstate late-winter risk somewhat, and some winter-heavy stretches sit in sections with recording breaks.</li>
-<li><b>Speed.</b> Most roads signed 45 mph or less run through towns, so Figure 6 measures where slow roads are as much as what speed does.</li>
-<li><b>The deer index.</b> Harvest is averaged over districts of hundreds of square miles and shaped by access and quotas, which if anything favors population in Figure 7, so the deer advantage is conservative. Mule deer harvest turns negative once whitetail is in the model: high mule harvest sits in open eastern country with few carcasses, which is geography rather than an effect. FWP aerial trend counts would sharpen the index.</li>
-<li><b>Salvage.</b> Figure 10 uses first-year permit shares; current permits by county would confirm them. Only 4 of 53,000 carcass comments mention salvage, so the records can't measure it themselves.</li>
+<li><b>Speed.</b> Most roads signed 45 mph or less run through towns, so Figure 7 measures where slow roads are as much as what speed does. The speeding-stop record ends in 2017, overlapping the carcass years only in 2016, and a stop marks where a trooper was as much as where drivers speed.</li>
+<li><b>The deer index.</b> Harvest is averaged over districts of hundreds of square miles and shaped by access and quotas, which if anything favors population in Figure 8, so the deer advantage is conservative. Mule deer harvest turns negative once whitetail is in the model: high mule harvest sits in open eastern country with few carcasses, which is geography rather than an effect. FWP aerial trend counts would sharpen the index.</li>
+<li><b>Salvage.</b> Figure 11 uses first-year permit shares; current permits by county would confirm them. Only 4 of the 3,688 carcass records with a comment mention salvage, so the records can't measure it themselves.</li>
 </ul>
 
 <h2 id="reproduce">Reproduce</h2>
-<pre>uv run --no-sync python -B audit/backtest_web.py                 # Figures 1, 2, 5, 6; ~2 min
+<pre>uv run --no-sync python -B audit/backtest_web.py                 # Figures 1, 2, 6, 7; ~2 min
 uv run --no-sync python -B audit/exposure_error.py               # Figure 3; ~1 min
 uv run --no-sync python -B audit/timing_check.py                 # Figure 4
-uv run --no-sync python -B -W ignore audit/population_test.py    # Figure 7; ~3 min
-uv run --no-sync python -B -W ignore audit/recording_probe.py    # Figures 4, 9, 10
-uv run --no-sync python -B audit/methods_figures.py              # draws every figure, both themes
-uv run --no-sync --with numpyro --with jax python -B audit/bayes.py   # recording model, hours on CPU</pre>
+uv run --no-sync python -B -W ignore audit/population_test.py    # Figure 8; ~3 min
+uv run --no-sync python -B -W ignore audit/recording_probe.py    # Figures 4, 10, 11
+uv run --no-sync jupyter nbconvert --to notebook --execute --inplace graduate_project_deer_seasons.ipynb   # Figure 5 inputs
+uv run --no-sync python -B audit/methods_figures.py              # draws every figure, both themes</pre>
 <p class="note">Data: Montana Department of Transportation; Montana Fish, Wildlife &amp; Parks; U.S. Census Bureau. Figures use a palette checked for color-vision deficiency in both themes.</p>
 </main>
 <script>
